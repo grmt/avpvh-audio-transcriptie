@@ -99,7 +99,13 @@
 				}
 			});
 		});
-		renderJobList();
+		// The public transcript links admins straight to a job: admin.php?page=avpvh-audio-transcriptie&job=ID.
+		const requested = Number(new URLSearchParams(window.location.search).get('job'));
+		if (Number.isInteger(requested) && requested > 0) {
+			openJob(requested);
+		} else {
+			renderJobList();
+		}
 	}
 
 	function hasPendingChanges() {

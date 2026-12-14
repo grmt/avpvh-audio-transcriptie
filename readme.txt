@@ -4,7 +4,7 @@ Tags: audio, transcription, speech-to-text, editor, accessibility
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 0.8.4
+Stable tag: 0.8.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,10 @@ See `docs/service-api.md` in the public source repository linked from the plugin
 This plugin can process voice recordings, transcript text, speaker labels, and group labels. These may contain personal data. The plugin adds suggested text to the WordPress privacy policy guide. Site administrators remain responsible for access control, retention, participant information, consent or another lawful basis, and the terms of their configured service.
 
 == Changelog ==
+
+= 0.8.5 =
+
+* A transcript on a page shows a "Bewerken in de editor" link to users who may edit transcripts; it opens that job directly in the editor (`admin.php?page=avpvh-audio-transcriptie&job=ID`).
 
 = 0.8.4 =
 
@@ -164,6 +168,10 @@ This plugin can process voice recordings, transcript text, speaker labels, and g
 * Initial public development release.
 
 == Upgrade Notice ==
+
+= 0.8.5 =
+
+Adds an editor link on public transcripts for users who may edit them.
 
 = 0.8.4 =
 
