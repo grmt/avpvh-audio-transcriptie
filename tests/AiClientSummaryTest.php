@@ -103,15 +103,27 @@ final class AiClientSummaryTest extends RestTestCase {
 		$this->assertStringEndsWith( "Transcriptie:\n[00:02:00] Nagesprek", AiTestProvider::$requests[0]['prompt'] );
 	}
 
-	public function test_provider_errors_are_returned(): void {
-		AiTestProvider::$failure = new \RuntimeException( 'Quota op' );
-		$response                = $this->summarize();
-		$this->assertSame( 'Quota op', $response->get_data()['message'] );
-		$this->assertGreaterThanOrEqual( 400, $response->get_status() );
+	/** @return array<string, array{\Throwable}> */
+	public static function provider_failures(): array {
+		return array(
+			'exception' => array( new \RuntimeException( 'Quota op' ) ),
+			'error'     => array( new \Error( 'Quota op' ) ),
+		);
+	}
 
-		AiTestProvider::$failure = new \Error( 'Fatale <fout>' );
-		$this->assertRestError( 502, 'avpvh_at_ai_client_error', $this->summarize() );
-		$this->assertSame( 'Fatale', $this->summarize()->get_data()['message'] );
+	/**
+	 * @dataProvider provider_failures
+	 */
+	public function test_provider_failures_are_returned( \Throwable $failure ): void {
+		AiTestProvider::$failure = $failure;
+
+		foreach ( array( array(), array( 'part' => '1' ) ) as $params ) {
+			$response = $this->summarize( $params );
+			$this->assertSame( 500, $response->get_status() );
+			$this->assertSame( 'prompt_builder_error', $response->get_data()['code'] );
+			$this->assertSame( 'Quota op', $response->get_data()['message'] );
+		}
+		$this->assertNull( $this->row( $this->id )->summary, 'Nothing is stored.' );
 	}
 
 	public function test_an_empty_reply_is_an_error(): void {

@@ -1,7 +1,7 @@
 === AVPVH Audio Transcriptie ===
 Contributors: grmt
 Tags: audio, transcription, speech-to-text, editor, accessibility
-Requires at least: 7.1
+Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
 Stable tag: 0.8.8
@@ -86,7 +86,7 @@ This plugin can process voice recordings, transcript text, speaker labels, and g
 
 * Fix: after a failed "restore version" on a running transcription, the editor no longer stopped following its progress.
 * Fix: the editor shows the readable status ("Klaar") after a progress update too, not the raw service status.
-* Require WordPress 7.1, the minimum the plugin is tested on (it uses the WordPress AI Client from 7.0).
+* Require WordPress 7.2, the version the plugin is tested on. From 7.2 the WordPress AI Client reports every provider failure as an error message instead of throwing it.
 * Tests for the admin editor and the public page (Vitest on jsdom) and for the WordPress AI Client route, failing database writes and concurrent changes; PHP and JavaScript are fully covered.
 
 = 0.8.7 =
@@ -191,7 +191,7 @@ This plugin can process voice recordings, transcript text, speaker labels, and g
 
 = 0.8.8 =
 
-Two editor fixes. Requires WordPress 7.1.
+Two editor fixes. Requires WordPress 7.2.
 
 = 0.8.7 =
 

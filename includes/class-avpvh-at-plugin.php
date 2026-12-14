@@ -1538,15 +1538,12 @@ final class AVPVH_AT_Plugin {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	private static function ai_client_summary_request( string $procedure_prompt, string $content_prompt, array $segments ): array|WP_Error {
-		try {
-			$builder = wp_ai_client_prompt( self::summary_user_text( $content_prompt, $segments ) );
-			if ( '' !== $procedure_prompt ) {
-				$builder = $builder->using_system_instruction( $procedure_prompt );
-			}
-			$result = $builder->generate_text();
-		} catch ( Throwable $error ) {
-			return new WP_Error( 'avpvh_at_ai_client_error', sanitize_text_field( $error->getMessage() ), array( 'status' => 502 ) );
+		// The builder turns every failure into a WP_Error (WordPress 7.2+).
+		$builder = wp_ai_client_prompt( self::summary_user_text( $content_prompt, $segments ) );
+		if ( '' !== $procedure_prompt ) {
+			$builder = $builder->using_system_instruction( $procedure_prompt );
 		}
+		$result = $builder->generate_text();
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
@@ -1868,13 +1865,9 @@ final class AVPVH_AT_Plugin {
 		);
 	}
 
-	/** Whether WordPress (7.0+, see Requires at least) has a configured text-generation provider. */
+	/** Whether WordPress has a configured text-generation provider; false when the check fails. */
 	private static function ai_client_available(): bool {
-		try {
-			return true === wp_ai_client_prompt()->is_supported_for_text_generation();
-		} catch ( Throwable $error ) {
-			return false;
-		}
+		return true === wp_ai_client_prompt()->is_supported_for_text_generation();
 	}
 
 	/**
