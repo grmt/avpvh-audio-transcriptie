@@ -3,7 +3,7 @@
  * Plugin Name:       AVPVH Audio Transcriptie
  * Plugin URI:        https://github.com/grmt/avpvh-audio-transcriptie
  * Description:       Progressieve audiotranscriptie met een editor, revisiehistorie en optionele samenvattingen.
- * Version:           0.8.6
+ * Version:           0.8.7
  * Requires at least: 6.6
  * Requires PHP:      8.4
  * Author:            AVPVH
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AVPVH_AT_VERSION', '0.8.6' );
+define( 'AVPVH_AT_VERSION', '0.8.7' );
 define( 'AVPVH_AT_FILE', __FILE__ );
 define( 'AVPVH_AT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AVPVH_AT_URL', plugin_dir_url( __FILE__ ) );

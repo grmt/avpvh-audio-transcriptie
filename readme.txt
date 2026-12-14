@@ -4,7 +4,7 @@ Tags: audio, transcription, speech-to-text, editor, accessibility
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 0.8.6
+Stable tag: 0.8.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,6 +70,8 @@ Transcript segments and their last 50 revisions are stored in custom tables in t
 
 Yes. Add `from` and/or `to` (seconds or hh:mm:ss) and optionally `title` to the shortcode, for example `[avpvh_audio_transcriptie id="1" from="01:48:10" title="Nagesprek"]`. Embed the shortcode several times to split one recording into parts.
 
+Easier: split the transcript in the editor (✂ on a fragment) and give the parts names. `[avpvh_audio_transcriptie id="1" part="2"]` then shows part 2 with its name, for example on its own page, and `summary="1"` adds its summary. The plain shortcode shows all parts with headings and a navigation to jump between them.
+
 = What API does a service need to implement? =
 
 See `docs/service-api.md` in the public source repository linked from the plugin header.
@@ -79,6 +81,13 @@ See `docs/service-api.md` in the public source repository linked from the plugin
 This plugin can process voice recordings, transcript text, speaker labels, and group labels. These may contain personal data. The plugin adds suggested text to the WordPress privacy policy guide. Site administrators remain responsible for access control, retention, participant information, consent or another lawful basis, and the terms of their configured service.
 
 == Changelog ==
+
+= 0.8.7 =
+
+* Split a transcript into named parts in the editor: ✂ on a fragment starts a new part there. The "Delen" panel names parts, jumps to them, removes splits and makes a separate summary per part (WordPress AI Client or direct LLM API).
+* The editor shows part headings between the fragments and a "Ga naar" bar to jump to a part.
+* Shortcode: `part="ID"` shows one part with its name; without it, a split transcript shows part headings and a part navigation. `summary="1"` shows the summaries (the part's, or the whole recording's plus each part's).
+* Database: a `parts` column, added automatically.
 
 = 0.8.6 =
 
@@ -172,6 +181,10 @@ This plugin can process voice recordings, transcript text, speaker labels, and g
 * Initial public development release.
 
 == Upgrade Notice ==
+
+= 0.8.7 =
+
+Adds named parts with their own summaries and navigation. Adds a database column, applied automatically.
 
 = 0.8.6 =
 

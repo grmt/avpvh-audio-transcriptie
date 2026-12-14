@@ -13,15 +13,16 @@ final class WordPressIntegrationTest extends RestTestCase {
 
 	public function test_tables_and_schema_version_exist(): void {
 		global $wpdb;
-		$this->assertSame( '2', get_option( 'avpvh_at_db_version' ) );
+		$this->assertSame( '3', get_option( 'avpvh_at_db_version' ) );
 		$wpdb->get_results( "SELECT * FROM {$wpdb->prefix}avpvh_at_jobs LIMIT 0" );
 		$this->assertContains( 'deleted_ids', (array) $wpdb->get_col_info( 'name' ) );
+		$this->assertContains( 'parts', (array) $wpdb->get_col_info( 'name' ) );
 	}
 
 	public function test_upgrade_runs_only_for_an_older_schema(): void {
 		update_option( 'avpvh_at_db_version', '1' );
 		AVPVH_AT_Plugin::maybe_upgrade();
-		$this->assertSame( '2', get_option( 'avpvh_at_db_version' ) );
+		$this->assertSame( '3', get_option( 'avpvh_at_db_version' ) );
 	}
 
 	public function test_hooks_are_registered(): void {
