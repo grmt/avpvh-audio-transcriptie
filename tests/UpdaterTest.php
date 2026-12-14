@@ -94,6 +94,8 @@ final class UpdaterTest extends TestCase {
 	}
 
 	public function test_hooks_and_update_uri_are_in_place(): void {
+		// The plugin registered them on plugins_loaded; again here, so coverage sees it.
+		AVPVH_AT_Updater::init();
 		$this->assertNotFalse( has_filter( 'update_plugins_github.com', array( AVPVH_AT_Updater::class, 'check_update' ) ) );
 		$this->assertNotFalse( has_filter( 'plugins_api', array( AVPVH_AT_Updater::class, 'plugin_info' ) ) );
 		$header = get_file_data( AVPVH_AT_FILE, array( 'uri' => 'Update URI' ) );
@@ -179,6 +181,10 @@ final class UpdaterTest extends TestCase {
 		$this->assertStringNotContainsString( '<b>', $info->sections['changelog'] );
 
 		$this->assertFalse( AVPVH_AT_Updater::plugin_info( false, 'plugin_information', (object) array( 'slug' => 'other' ) ) );
+
+		AVPVH_AT_Updater::clear_cache();
+		$this->release = null;
+		$this->assertFalse( AVPVH_AT_Updater::plugin_info( false, 'plugin_information', (object) array( 'slug' => $slug ) ) );
 		$this->assertFalse( AVPVH_AT_Updater::plugin_info( false, 'query_plugins', (object) array( 'slug' => $slug ) ) );
 	}
 
