@@ -140,7 +140,12 @@ final class AVPVH_AT_Plugin {
 	 */
 	public static function render_shortcode( array|string $attributes ): string {
 		$attributes = shortcode_atts(
-			array( 'id' => 0 ),
+			array(
+				'id'    => 0,
+				'from'  => '',
+				'to'    => '',
+				'title' => '',
+			),
 			is_array( $attributes ) ? $attributes : array(),
 			'avpvh_audio_transcriptie'
 		);
@@ -150,7 +155,20 @@ final class AVPVH_AT_Plugin {
 			return '<p>' . esc_html__( 'Transcriptie niet gevonden.', 'avpvh-audio-transcriptie' ) . '</p>';
 		}
 
-		$segments = self::decode_segments( $row->segments );
+		$from     = self::parse_time( (string) $attributes['from'] ) ?? 0.0;
+		$to       = self::parse_time( (string) $attributes['to'] );
+		$duration = (float) $row->duration;
+		$end      = null === $to ? $duration : ( $duration > 0 ? min( $to, $duration ) : $to );
+		$title    = '' !== trim( (string) $attributes['title'] ) ? sanitize_text_field( (string) $attributes['title'] ) : (string) $row->title;
+		$segments = array_values(
+			array_filter(
+				self::decode_segments( $row->segments ),
+				static function ( array $segment ) use ( $from, $to ): bool {
+					$start = (float) ( $segment['start'] ?? 0 );
+					return $start >= $from && ( null === $to || $start < $to );
+				}
+			)
+		);
 		$speakers = array();
 		$parties  = array();
 		foreach ( $segments as $segment ) {
@@ -172,9 +190,9 @@ final class AVPVH_AT_Plugin {
 		$instance = wp_unique_id( 'avpvh-at-public-' );
 		ob_start();
 		?>
-		<section id="<?php echo esc_attr( $instance ); ?>" class="avpvh-at-public" data-job-id="<?php echo esc_attr( (string) $job_id ); ?>">
+		<section id="<?php echo esc_attr( $instance ); ?>" class="avpvh-at-public" data-job-id="<?php echo esc_attr( (string) $job_id ); ?>" data-from="<?php echo esc_attr( (string) $from ); ?>"<?php echo null === $to ? '' : ' data-to="' . esc_attr( (string) $to ) . '"'; ?>>
 			<header class="avpvh-at-public-header">
-				<h2><?php echo esc_html( $row->title ); ?></h2>
+				<h2><?php echo esc_html( $title ); ?></h2>
 				<p class="avpvh-at-public-summary">
 					<?php
 					echo esc_html(
@@ -182,9 +200,19 @@ final class AVPVH_AT_Plugin {
 							/* translators: %1$d is a segment count, %2$s is a duration. */
 							__( '%1$d fragmenten · %2$s', 'avpvh-audio-transcriptie' ),
 							count( $segments ),
-							self::format_time( (float) $row->duration )
+							self::format_time( max( 0, $end - $from ) )
 						)
 					);
+					if ( $from > 0 || null !== $to ) {
+						echo ' · ' . esc_html(
+							sprintf(
+								/* translators: %1$s and %2$s are start and end times of a part of the recording. */
+								__( 'deel %1$s – %2$s', 'avpvh-audio-transcriptie' ),
+								self::format_time( $from ),
+								self::format_time( $end )
+							)
+						);
+					}
 					?>
 				</p>
 				<?php if ( '' !== (string) $row->audio_url ) : ?>
@@ -1998,6 +2026,25 @@ final class AVPVH_AT_Plugin {
 			(int) floor( ( $seconds % 3600 ) / 60 ),
 			$seconds % 60
 		);
+	}
+
+	/**
+	 * Parses a shortcode time: seconds ("6490", "6490.5") or [[hh:]mm:]ss ("01:48:10").
+	 *
+	 * @param string $value Attribute value.
+	 * @return float|null Seconds, or null when empty or invalid.
+	 */
+	private static function parse_time( string $value ): ?float {
+		$value = trim( $value );
+		if ( 1 !== preg_match( '/^(?:(\d+):)?(?:(\d+):)?(\d+(?:[.,]\d+)?)$/', $value, $parts ) ) {
+			return null;
+		}
+		$units = array_values( array_filter( array( $parts[1], $parts[2] ), static fn ( string $part ): bool => '' !== $part ) );
+		$total = (float) str_replace( ',', '.', $parts[3] );
+		foreach ( array_reverse( $units ) as $index => $unit ) {
+			$total += (int) $unit * ( 0 === $index ? 60 : 3600 );
+		}
+		return $total;
 	}
 
 	/** Returns the jobs table name. */

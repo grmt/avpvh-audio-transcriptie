@@ -122,6 +122,38 @@ final class WordPressIntegrationTest extends RestTestCase {
 		$this->assertTrue( wp_script_is( 'avpvh-at-frontend', 'enqueued' ) );
 	}
 
+	public function test_shortcode_renders_only_the_requested_part(): void {
+		$id = $this->job(
+			array(
+				'title'    => 'Gesprek',
+				'duration' => 7719,
+				'segments' => array(
+					self::segment( 'a', 0, 'Opening' ),
+					self::segment( 'b', 6464, 'Tot ziens' ),
+					self::segment( 'c', 6490, 'Nagesprek' ),
+					self::segment( 'd', 7700, 'Einde' ),
+				),
+			)
+		);
+
+		$first = do_shortcode( '[avpvh_audio_transcriptie id="' . $id . '" to="01:48:10" title="Hoofdbespreking"]' );
+		$this->assertStringContainsString( '<h2>Hoofdbespreking</h2>', $first );
+		$this->assertStringContainsString( '2 fragmenten · 01:48:10 · deel 00:00:00 – 01:48:10', $first );
+		$this->assertStringContainsString( 'data-from="0" data-to="6490"', $first );
+		$this->assertStringContainsString( 'Tot ziens', $first );
+		$this->assertStringNotContainsString( 'Nagesprek', $first, 'A segment starting at "to" belongs to the next part.' );
+
+		$second = do_shortcode( '[avpvh_audio_transcriptie id="' . $id . '" from="1:48:10"]' );
+		$this->assertStringContainsString( '<h2>Gesprek</h2>', $second );
+		$this->assertStringContainsString( '2 fragmenten · 00:20:29 · deel 01:48:10 – 02:08:39', $second );
+		$this->assertStringContainsString( 'data-from="6490">', $second );
+		$this->assertStringNotContainsString( 'Tot ziens', $second );
+		$this->assertStringContainsString( 'Einde', $second );
+
+		$this->assertSame( 2, substr_count( do_shortcode( '[avpvh_audio_transcriptie id="' . $id . '" from="6464" to="108:10,5"]' ), 'avpvh-at-public-segment"' ) );
+		$this->assertStringNotContainsString( 'deel ', do_shortcode( '[avpvh_audio_transcriptie id="' . $id . '" from="soon" to=""]' ), 'Invalid or empty times mean the whole recording.' );
+	}
+
 	public function test_shortcode_without_audio_has_no_player(): void {
 		$id = $this->job( array( 'audio_url' => '' ) );
 
