@@ -172,7 +172,9 @@ final class JobsRestTest extends RestTestCase {
 		$this->assertSame( 75.5, $job['duration'] );
 		$this->assertSame( 'https://example.org/new.m4a', $job['audio_url'] );
 		$this->assertSame( array( 'Gecorrigeerd', 'Nieuw' ), array_column( $job['segments'], 'text' ) );
-		$this->assertSame( '<p>Samenvatting</p>x', $job['summary'] );
+		// WordPress 7.2 drops a script's text as well; 7.1 kept it as plain text.
+		$this->assertStringStartsWith( '<p>Samenvatting</p>', $job['summary'] );
+		$this->assertStringNotContainsString( '<script', $job['summary'] );
 		$this->assertSame( 0, $job['revision'], 'Service progress is not an editor revision.' );
 	}
 

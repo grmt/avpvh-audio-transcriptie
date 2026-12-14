@@ -11,6 +11,7 @@
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       avpvh-audio-transcriptie
  * Domain Path:       /languages
+ * Update URI:        https://github.com/grmt/avpvh-audio-transcriptie
  *
  * @package AVPVH_Audio_Transcriptie
  */
@@ -23,6 +24,8 @@ define( 'AVPVH_AT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AVPVH_AT_URL', plugin_dir_url( __FILE__ ) );
 
 require_once AVPVH_AT_DIR . 'includes/class-avpvh-at-plugin.php';
+require_once AVPVH_AT_DIR . 'includes/class-avpvh-at-updater.php';
 
 register_activation_hook( AVPVH_AT_FILE, array( 'AVPVH_AT_Plugin', 'activate' ) );
 add_action( 'plugins_loaded', array( 'AVPVH_AT_Plugin', 'init' ) );
+add_action( 'plugins_loaded', array( 'AVPVH_AT_Updater', 'init' ) );

@@ -21,7 +21,9 @@
     <coverage>
         <include>
             <directory suffix=".php">includes</directory>
-            <file>avpvh-audio-transcriptie.php</file>
         </include>
+        <!-- The main file only defines constants and registers hooks. WordPress
+             loads it before measuring starts, so it can never count as covered;
+             the tests check its hooks instead. -->
     </coverage>
 </phpunit>
