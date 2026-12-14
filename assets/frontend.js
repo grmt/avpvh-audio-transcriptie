@@ -51,6 +51,22 @@
 			});
 		};
 
+		// Part links land below the sticky header and cue the audio at the part.
+		const header = transcript.querySelector('.avpvh-at-public-header');
+		const setHeaderHeight = () => transcript.style.setProperty('--avpvh-at-header', `${header.offsetHeight}px`);
+		setHeaderHeight();
+		window.addEventListener('resize', setHeaderHeight);
+		transcript.querySelectorAll('.avpvh-at-public-parts a').forEach((link) => {
+			link.addEventListener('click', () => {
+				const start = Number(link.dataset.start) || 0;
+				setHeaderHeight();
+				remember(rows.find((row) => Number(row.dataset.start) >= start));
+				if (audio) {
+					audio.currentTime = start;
+				}
+			});
+		});
+
 		search.addEventListener('input', filter);
 		speaker.addEventListener('change', filter);
 		party.addEventListener('change', filter);

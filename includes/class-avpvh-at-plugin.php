@@ -21,10 +21,13 @@ final class AVPVH_AT_Plugin {
 	private const MAX_REVISIONS = 50;
 
 	/** Database schema version; bump when activate() changes a table. */
-	private const DB_VERSION = '2';
+	private const DB_VERSION = '3';
 
 	/** Seconds a requested background summary is polled for. */
 	private const SUMMARY_PENDING_TTL = 3600;
+
+	/** Most parts one job can be split into. */
+	private const MAX_PARTS = 100;
 
 	/**
 	 * Creates plugin tables.
@@ -52,6 +55,7 @@ final class AVPVH_AT_Plugin {
 				duration decimal(12,3) NULL,
 				segments longtext NULL,
 				deleted_ids longtext NULL,
+				parts longtext NULL,
 				summary longtext NULL,
 				revision bigint unsigned NOT NULL DEFAULT 0,
 				created_at datetime NOT NULL,
@@ -141,10 +145,12 @@ final class AVPVH_AT_Plugin {
 	public static function render_shortcode( array|string $attributes ): string {
 		$attributes = shortcode_atts(
 			array(
-				'id'    => 0,
-				'from'  => '',
-				'to'    => '',
-				'title' => '',
+				'id'      => 0,
+				'from'    => '',
+				'to'      => '',
+				'title'   => '',
+				'part'    => '',
+				'summary' => '',
 			),
 			is_array( $attributes ) ? $attributes : array(),
 			'avpvh_audio_transcriptie'
@@ -155,20 +161,33 @@ final class AVPVH_AT_Plugin {
 			return '<p>' . esc_html__( 'Transcriptie niet gevonden.', 'avpvh-audio-transcriptie' ) . '</p>';
 		}
 
-		$from     = self::parse_time( (string) $attributes['from'] ) ?? 0.0;
-		$to       = self::parse_time( (string) $attributes['to'] );
+		$parts        = self::decode_parts( $row->parts ?? null );
+		$all_segments = self::decode_segments( $row->segments );
+		$show_summary = wp_validate_boolean( $attributes['summary'] );
+		$breaks       = array();
+		$part_id      = preg_replace( '/\D/', '', (string) $attributes['part'] );
+		if ( '' !== trim( (string) $attributes['part'] ) ) {
+			$found = self::find_part( $parts, (string) $part_id );
+			if ( null === $found ) {
+				return '<p>' . esc_html__( 'Dit deel van de transcriptie bestaat niet.', 'avpvh-audio-transcriptie' ) . '</p>';
+			}
+			$from          = $found[0]['start'];
+			$to            = $found[1];
+			$default_title = self::part_title( $found[0], $found[2] );
+			$summary_html  = $found[0]['summary'];
+		} else {
+			$from          = self::parse_time( (string) $attributes['from'] ) ?? 0.0;
+			$to            = self::parse_time( (string) $attributes['to'] );
+			$default_title = (string) $row->title;
+			$summary_html  = (string) $row->summary;
+			if ( 0.0 === $from && null === $to ) {
+				$breaks = $parts;
+			}
+		}
 		$duration = (float) $row->duration;
 		$end      = null === $to ? $duration : ( $duration > 0 ? min( $to, $duration ) : $to );
-		$title    = '' !== trim( (string) $attributes['title'] ) ? sanitize_text_field( (string) $attributes['title'] ) : (string) $row->title;
-		$segments = array_values(
-			array_filter(
-				self::decode_segments( $row->segments ),
-				static function ( array $segment ) use ( $from, $to ): bool {
-					$start = (float) ( $segment['start'] ?? 0 );
-					return $start >= $from && ( null === $to || $start < $to );
-				}
-			)
-		);
+		$title    = '' !== trim( (string) $attributes['title'] ) ? sanitize_text_field( (string) $attributes['title'] ) : $default_title;
+		$segments = self::segments_between( $all_segments, $from, $to );
 		$speakers = array();
 		$parties  = array();
 		foreach ( $segments as $segment ) {
@@ -193,6 +212,9 @@ final class AVPVH_AT_Plugin {
 		ob_start();
 		?>
 		<section id="<?php echo esc_attr( $instance ); ?>" class="avpvh-at-public<?php echo '' !== $edit_url ? ' can-edit' : ''; ?>" data-job-id="<?php echo esc_attr( (string) $job_id ); ?>" data-from="<?php echo esc_attr( (string) $from ); ?>"<?php echo null === $to ? '' : ' data-to="' . esc_attr( (string) $to ) . '"'; ?>>
+			<?php if ( $show_summary && '' !== trim( wp_strip_all_tags( $summary_html ) ) ) : ?>
+				<div class="avpvh-at-public-abstract"><?php echo wp_kses_post( $summary_html ); ?></div>
+			<?php endif; ?>
 			<header class="avpvh-at-public-header">
 				<h2><?php echo esc_html( $title ); ?></h2>
 				<p class="avpvh-at-public-summary">
@@ -217,6 +239,13 @@ final class AVPVH_AT_Plugin {
 					}
 					?>
 				</p>
+				<?php if ( $breaks ) : ?>
+					<nav class="avpvh-at-public-parts" aria-label="<?php echo esc_attr__( 'Delen', 'avpvh-audio-transcriptie' ); ?>">
+						<?php foreach ( $breaks as $index => $part ) : ?>
+							<a href="#<?php echo esc_attr( self::part_anchor( $job_id, $part['id'] ) ); ?>" data-start="<?php echo esc_attr( (string) $part['start'] ); ?>"><?php echo esc_html( self::part_title( $part, $index + 1 ) ); ?></a>
+						<?php endforeach; ?>
+					</nav>
+				<?php endif; ?>
 				<?php if ( '' !== $edit_url ) : ?>
 					<p class="avpvh-at-public-edit"><a href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $edit_text ); ?></a></p>
 				<?php endif; ?>
@@ -249,7 +278,35 @@ final class AVPVH_AT_Plugin {
 				</div>
 			</header>
 			<div class="avpvh-at-public-segments">
+				<?php $next_break = 0; ?>
 				<?php foreach ( $segments as $segment ) : ?>
+					<?php while ( isset( $breaks[ $next_break ] ) && $breaks[ $next_break ]['start'] <= (float) ( $segment['start'] ?? 0 ) ) : ?>
+						<?php
+						$part       = $breaks[ $next_break ];
+						$part_end   = isset( $breaks[ $next_break + 1 ] ) ? $breaks[ $next_break + 1 ]['start'] : null;
+						$part_count = count( self::segments_between( $all_segments, $part['start'], $part_end ) );
+						++$next_break;
+						?>
+						<div class="avpvh-at-public-part" id="<?php echo esc_attr( self::part_anchor( $job_id, $part['id'] ) ); ?>">
+							<h3><?php echo esc_html( self::part_title( $part, $next_break ) ); ?></h3>
+							<p class="avpvh-at-public-part-range">
+								<?php
+								echo esc_html(
+									sprintf(
+										/* translators: %1$s and %2$s are start and end times, %3$d is a segment count. */
+										_n( '%1$s – %2$s · %3$d fragment', '%1$s – %2$s · %3$d fragmenten', $part_count, 'avpvh-audio-transcriptie' ),
+										self::format_time( $part['start'] ),
+										self::format_time( null === $part_end ? $duration : $part_end ),
+										$part_count
+									)
+								);
+								?>
+							</p>
+							<?php if ( $show_summary && '' !== trim( wp_strip_all_tags( $part['summary'] ) ) ) : ?>
+								<div class="avpvh-at-public-abstract"><?php echo wp_kses_post( $part['summary'] ); ?></div>
+							<?php endif; ?>
+						</div>
+					<?php endwhile; ?>
 					<?php
 					$speaker    = sanitize_text_field( (string) ( $segment['speaker'] ?? '' ) );
 					$party      = sanitize_text_field( (string) ( $segment['party'] ?? '' ) );
@@ -435,6 +492,7 @@ final class AVPVH_AT_Plugin {
 			'/segments'        => array( WP_REST_Server::EDITABLE, 'save_segments', 'can_edit_job' ),
 			'/history'         => array( WP_REST_Server::READABLE, 'history', 'can_view_job' ),
 			'/summary'         => array( WP_REST_Server::CREATABLE, 'create_summary', 'can_edit_job' ),
+			'/parts'           => array( WP_REST_Server::EDITABLE, 'save_parts', 'can_edit_job' ),
 		);
 
 		foreach ( $job_routes as $suffix => $route ) {
@@ -802,6 +860,121 @@ final class AVPVH_AT_Plugin {
 
 		$row = self::require_row( (int) $row->id );
 		return is_wp_error( $row ) ? $row : self::present_job( $row );
+	}
+
+	/**
+	 * Saves the split points and titles of a job's parts.
+	 *
+	 * Parts are identified by a stable ID, so pages that embed one part keep
+	 * showing it when splits are added or moved. Summaries are kept by ID.
+	 *
+	 * @param WP_REST_Request $request Request object.
+	 * @return array<string, mixed>|WP_Error
+	 */
+	public static function save_parts( WP_REST_Request $request ): array|WP_Error {
+		global $wpdb;
+		$row = self::require_row( absint( $request['id'] ) );
+		if ( is_wp_error( $row ) ) {
+			return $row;
+		}
+		$input = $request->get_param( 'parts' );
+		if ( ! is_array( $input ) || self::MAX_PARTS < count( $input ) ) {
+			return new WP_Error( 'avpvh_at_bad_parts', __( 'Ongeldige delen.', 'avpvh-audio-transcriptie' ), array( 'status' => 400 ) );
+		}
+		$parts = self::normalize_parts( $input, self::decode_parts( $row->parts ?? null ) );
+		$wpdb->update(
+			self::jobs_table(),
+			array(
+				'parts'      => $parts ? (string) wp_json_encode( $parts ) : null,
+				'updated_at' => current_time( 'mysql', true ),
+			),
+			array( 'id' => $row->id )
+		);
+		return array( 'parts' => $parts );
+	}
+
+	/**
+	 * Sanitizes submitted parts: sorted, unique starts, the first at 0, and
+	 * new IDs for new parts. A single part means no split and is dropped.
+	 *
+	 * @param array<int|string, mixed>                                               $input    Untrusted parts.
+	 * @param array<int, array{id: string, start: float, title: string, summary: string}> $existing Stored parts.
+	 * @return array<int, array{id: string, start: float, title: string, summary: string}>
+	 */
+	private static function normalize_parts( array $input, array $existing ): array {
+		$summaries = array_column( $existing, 'summary', 'id' );
+		$next      = 1 + array_reduce( $existing, static fn ( int $max, array $part ): int => max( $max, (int) $part['id'] ), 0 );
+		$parts     = array();
+		foreach ( $input as $item ) {
+			if ( ! is_array( $item ) || ! is_numeric( $item['start'] ?? null ) ) {
+				continue;
+			}
+			$id      = preg_replace( '/\D/', '', (string) ( $item['id'] ?? '' ) );
+			$parts[] = array(
+				'id'      => (string) $id,
+				'start'   => max( 0.0, round( (float) $item['start'], 3 ) ),
+				'title'   => mb_substr( sanitize_text_field( (string) ( $item['title'] ?? '' ) ), 0, 255 ),
+				'summary' => '',
+			);
+		}
+		usort( $parts, static fn ( array $left, array $right ): int => $left['start'] <=> $right['start'] );
+
+		$clean = array();
+		$seen  = array();
+		foreach ( $parts as $part ) {
+			if ( isset( $seen[ (string) $part['start'] ] ) ) {
+				continue;
+			}
+			$seen[ (string) $part['start'] ] = true;
+			if ( '' === $part['id'] || isset( $clean[ $part['id'] ] ) ) {
+				$part['id'] = (string) $next++;
+			}
+			$part['summary']       = (string) ( $summaries[ $part['id'] ] ?? '' );
+			$clean[ $part['id'] ] = $part;
+		}
+		$clean = array_values( $clean );
+		if ( 2 > count( $clean ) ) {
+			return array();
+		}
+		$clean[0]['start'] = 0.0;
+		return $clean;
+	}
+
+	/**
+	 * Decodes stored parts.
+	 *
+	 * @param string|null $json Stored JSON.
+	 * @return array<int, array{id: string, start: float, title: string, summary: string}>
+	 */
+	private static function decode_parts( ?string $json ): array {
+		$parts = array();
+		foreach ( self::decode_segments( $json ) as $part ) {
+			if ( is_array( $part ) && isset( $part['id'], $part['start'] ) ) {
+				$parts[] = array(
+					'id'      => (string) $part['id'],
+					'start'   => (float) $part['start'],
+					'title'   => (string) ( $part['title'] ?? '' ),
+					'summary' => (string) ( $part['summary'] ?? '' ),
+				);
+			}
+		}
+		return $parts;
+	}
+
+	/**
+	 * Start and end (null: until the end) of a part.
+	 *
+	 * @param array<int, array{id: string, start: float, title: string, summary: string}> $parts Parts.
+	 * @param string                                                                     $id    Part ID.
+	 * @return array{0: array{id: string, start: float, title: string, summary: string}, 1: float|null, 2: int}|null Part, end, 1-based position.
+	 */
+	private static function find_part( array $parts, string $id ): ?array {
+		foreach ( $parts as $index => $part ) {
+			if ( $part['id'] === $id ) {
+				return array( $part, isset( $parts[ $index + 1 ] ) ? $parts[ $index + 1 ]['start'] : null, $index + 1 );
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -1246,17 +1419,60 @@ final class AVPVH_AT_Plugin {
 		$legacy_prompt    = sanitize_textarea_field( (string) $request->get_param( 'prompt' ) );
 		$procedure_prompt = '' !== $procedure_prompt ? $procedure_prompt : ( '' !== $legacy_prompt ? $legacy_prompt : $settings['summary_procedure_prompt'] );
 		$content_prompt   = '' !== $content_prompt ? $content_prompt : $settings['summary_content_prompt'];
+		$segments         = self::decode_segments( $row->segments );
+
+		$part_id = (string) $request->get_param( 'part' );
+		if ( '' !== $part_id ) {
+			$found = self::find_part( self::decode_parts( $row->parts ?? null ), $part_id );
+			if ( null === $found ) {
+				return new WP_Error( 'avpvh_at_part_missing', __( 'Dit deel bestaat niet meer.', 'avpvh-audio-transcriptie' ), array( 'status' => 404 ) );
+			}
+			if ( ! self::ai_client_available() && '' === $settings['summary_api_url'] ) {
+				return new WP_Error( 'avpvh_at_part_summary_route', __( 'Een samenvatting per deel vraagt de WordPress AI Client of een directe LLM-API; de transcriptieservice vat alleen de hele opname samen.', 'avpvh-audio-transcriptie' ), array( 'status' => 400 ) );
+			}
+			$segments = self::segments_between( $segments, $found[0]['start'], $found[1] );
+			$remote   = self::ai_client_available()
+				? self::ai_client_summary_request( $procedure_prompt, $content_prompt, $segments )
+				: self::summary_request( $settings, $procedure_prompt, $content_prompt, $segments );
+			if ( is_wp_error( $remote ) ) {
+				return $remote;
+			}
+			// Re-read: the parts may have changed while the summary was made.
+			$latest = self::require_row( (int) $row->id );
+			if ( is_wp_error( $latest ) ) {
+				return $latest;
+			}
+			$parts = self::decode_parts( $latest->parts ?? null );
+			foreach ( $parts as &$part ) {
+				if ( $part['id'] === $part_id ) {
+					$part['summary'] = wp_kses_post( (string) ( $remote['summary'] ?? '' ) );
+				}
+			}
+			unset( $part );
+			$wpdb->update(
+				self::jobs_table(),
+				array(
+					'parts'      => (string) wp_json_encode( $parts ),
+					'updated_at' => current_time( 'mysql', true ),
+				),
+				array( 'id' => $row->id )
+			);
+			return array(
+				'summary' => wp_kses_post( (string) ( $remote['summary'] ?? '' ) ),
+				'parts'   => $parts,
+			);
+		}
 
 		if ( self::ai_client_available() ) {
-			$remote = self::ai_client_summary_request( $procedure_prompt, $content_prompt, self::decode_segments( $row->segments ) );
+			$remote = self::ai_client_summary_request( $procedure_prompt, $content_prompt, $segments );
 		} elseif ( '' !== $settings['summary_api_url'] ) {
-			$remote = self::summary_request( $settings, $procedure_prompt, $content_prompt, self::decode_segments( $row->segments ) );
+			$remote = self::summary_request( $settings, $procedure_prompt, $content_prompt, $segments );
 		} elseif ( '' !== $settings['service_url'] && '' !== $settings['license_key'] ) {
 			$remote = self::service_request(
 				'POST',
 				'/v1/jobs/' . rawurlencode( $row->service_job_id ) . '/summary',
 				array(
-					'segments'         => self::decode_segments( $row->segments ),
+					'segments'         => $segments,
 					'prompt'           => trim( $procedure_prompt . "\n\n" . $content_prompt ),
 					'procedure_prompt' => $procedure_prompt,
 					'content_prompt'   => $content_prompt,
@@ -1942,6 +2158,7 @@ final class AVPVH_AT_Plugin {
 			'duration'        => null !== $row->duration ? (float) $row->duration : null,
 			'segments'        => $include_segments ? self::decode_segments( $row->segments ?? null ) : array(),
 			'summary'         => $row->summary ?? null,
+			'parts'           => self::decode_parts( $row->parts ?? null ),
 			'summary_pending' => $include_segments && (bool) get_transient( self::summary_pending_key( (int) $row->id ) ),
 			'revision'        => (int) $row->revision,
 			'updated_at'      => $row->updated_at,
@@ -2034,6 +2251,49 @@ final class AVPVH_AT_Plugin {
 			(int) floor( $seconds / 3600 ),
 			(int) floor( ( $seconds % 3600 ) / 60 ),
 			$seconds % 60
+		);
+	}
+
+	/**
+	 * A part's title, or "Deel N" when it has none.
+	 *
+	 * @param array{id: string, start: float, title: string, summary: string} $part     Part.
+	 * @param int                                                           $position 1-based position.
+	 * @return string
+	 */
+	private static function part_title( array $part, int $position ): string {
+		/* translators: %d is the position of a part of a recording. */
+		return '' !== $part['title'] ? $part['title'] : sprintf( __( 'Deel %d', 'avpvh-audio-transcriptie' ), $position );
+	}
+
+	/**
+	 * HTML anchor of a part on a public page.
+	 *
+	 * @param int    $job_id Job ID.
+	 * @param string $id     Part ID.
+	 * @return string
+	 */
+	private static function part_anchor( int $job_id, string $id ): string {
+		return 'avpvh-at-' . $job_id . '-deel-' . $id;
+	}
+
+	/**
+	 * Segments that start in [from, to).
+	 *
+	 * @param array<int, array<string, mixed>> $segments Segments.
+	 * @param float                            $from     Start in seconds.
+	 * @param float|null                       $to       End in seconds, or null for the end.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function segments_between( array $segments, float $from, ?float $to ): array {
+		return array_values(
+			array_filter(
+				$segments,
+				static function ( array $segment ) use ( $from, $to ): bool {
+					$start = (float) ( $segment['start'] ?? 0 );
+					return $start >= $from && ( null === $to || $start < $to );
+				}
+			)
 		);
 	}
 

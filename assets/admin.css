@@ -356,3 +356,40 @@
 		position: static;
 	}
 }
+
+.avpvh-at-part-break {
+	padding: 10px 5px 6px;
+	border-bottom: 2px solid #2271b1;
+	background: #f0f6fc;
+}
+
+.avpvh-at-part-break span {
+	margin-left: 8px;
+	color: #646970;
+}
+
+.avpvh-at-part-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+	align-items: center;
+	padding: 0 5px 8px;
+}
+
+.avpvh-at-part {
+	padding: 10px 0;
+	border-bottom: 1px solid #eee;
+}
+
+.avpvh-at-part-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 8px 12px;
+}
+
+.avpvh-at-part-head label {
+	display: grid;
+	gap: 3px;
+	flex: 0 1 24rem;
+}

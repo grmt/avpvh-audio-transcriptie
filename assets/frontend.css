@@ -137,3 +137,35 @@
 		grid-template-columns: 1fr;
 	}
 }
+
+.avpvh-at-public-parts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 1rem;
+	margin: 0.5rem 0;
+	font-size: 0.9em;
+}
+
+.avpvh-at-public-parts a {
+	color: var(--avpvh-at-accent);
+}
+
+.avpvh-at-public-part {
+	scroll-margin-top: calc(var(--avpvh-at-header, 0px) + 0.5rem);
+	padding: 1.25rem 0.4rem 0.5rem;
+	border-bottom: 2px solid var(--avpvh-at-accent);
+}
+
+.avpvh-at-public-part h3 {
+	margin: 0;
+}
+
+.avpvh-at-public-part-range {
+	margin: 0.2rem 0 0;
+	color: var(--avpvh-at-muted);
+	font-size: 0.9em;
+}
+
+.avpvh-at-public-abstract {
+	margin: 0.75rem 0;
+}

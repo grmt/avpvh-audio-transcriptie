@@ -23,6 +23,7 @@
 	let saveSeq = 0;
 	// Bumped on every navigation; async work for an older view is discarded.
 	let viewGeneration = 0;
+	let partsTimer = null;
 
 	const escapeHtml = (value) => String(value ?? '').replace(
 		/[&<>"']/g,
@@ -122,8 +123,10 @@
 	function resetEditorState() {
 		clearTimeout(saveTimer);
 		clearTimeout(pollTimer);
+		clearTimeout(partsTimer);
 		saveTimer = null;
 		pollTimer = null;
+		partsTimer = null;
 		current = null;
 		dirty = new Map();
 		deleted = new Set();
@@ -331,6 +334,10 @@
 				<summary><strong>${escapeHtml(__('Transcriptiepagina maken', 'avpvh-audio-transcriptie'))}</strong></summary>
 				<div class="avpvh-at-panel-body"><p>${escapeHtml(__('Open deze sectie om de shortcode te bekijken of een WordPress-pagina te maken.', 'avpvh-audio-transcriptie'))}</p></div>
 			</details>` : ''}
+			<details id="avpvh-at-parts-panel" class="avpvh-at-card avpvh-at-section" ${config.canEdit || (current.parts || []).length ? '' : 'hidden'}>
+				<summary><strong>${escapeHtml(__('Delen', 'avpvh-audio-transcriptie'))}</strong> <span id="avpvh-at-parts-count"></span></summary>
+				<div class="avpvh-at-panel-body"></div>
+			</details>
 			<details id="avpvh-at-summary-panel" class="avpvh-at-card avpvh-at-section" ${config.canEdit || current.summary ? '' : 'hidden'}>
 				<summary><strong>${escapeHtml(config.canEdit ? __('Samenvatting maken', 'avpvh-audio-transcriptie') : __('Samenvatting', 'avpvh-audio-transcriptie'))}</strong></summary>
 				<div class="avpvh-at-panel-body">${current.summary ? `<div class="avpvh-at-summary-result">${current.summary}</div>` : `<p class="avpvh-at-summary-placeholder">${escapeHtml(__('Open deze sectie om een samenvatting te laten maken.', 'avpvh-audio-transcriptie'))}</p>`}</div>
@@ -338,7 +345,8 @@
 			<details class="avpvh-at-card avpvh-at-section avpvh-at-transcript-section" open>
 				<summary><strong>${escapeHtml(__('Transcriptie', 'avpvh-audio-transcriptie'))}</strong> <span id="avpvh-at-segment-count">${escapeHtml(segmentCount())}</span></summary>
 				<div class="avpvh-at-filter"><label>${escapeHtml(__('Zoeken', 'avpvh-audio-transcriptie'))} <input id="avpvh-at-search" type="search"></label><span id="avpvh-at-count"></span></div>
-				<div id="avpvh-at-segments">${current.segments.map(segmentRow).join('')}</div>
+				<nav id="avpvh-at-part-nav" class="avpvh-at-part-nav" aria-label="${escapeHtml(__('Ga naar deel', 'avpvh-audio-transcriptie'))}"></nav>
+				<div id="avpvh-at-segments">${segmentsHtml()}</div>
 			</details>`;
 
 		view.querySelector('#avpvh-at-back').addEventListener('click', async () => {
@@ -368,6 +376,7 @@
 		app.querySelectorAll('.avpvh-at-segment').forEach(bindSegmentRow);
 		bindAudioSync();
 		setFocus(current.segments[0]?.id || null, false);
+		renderParts();
 	}
 
 	function playerHtml() {
@@ -391,7 +400,7 @@
 		const activeClass = active && activeRow ? ['textarea', '.avpvh-at-party', '.avpvh-at-speaker'].find((selector) => active.matches(selector)) : null;
 		const selection = activeClass && 'selectionStart' in active ? [active.selectionStart, active.selectionEnd] : null;
 
-		container.innerHTML = current.segments.map(segmentRow).join('');
+		container.innerHTML = segmentsHtml();
 		container.querySelectorAll('.avpvh-at-segment').forEach(bindSegmentRow);
 		app.querySelector('#avpvh-at-speakers').innerHTML = labelOptions('speaker');
 		app.querySelector('#avpvh-at-parties').innerHTML = labelOptions('party');
@@ -505,7 +514,7 @@
 			<label><span>${escapeHtml(__('Partij', 'avpvh-audio-transcriptie'))}</span><input class="avpvh-at-party" type="text" list="avpvh-at-parties" value="${escapeHtml(segment.party)}" ${config.canEdit ? '' : 'disabled'}></label>
 			<label><span>${escapeHtml(__('Spreker', 'avpvh-audio-transcriptie'))}</span><input class="avpvh-at-speaker" type="text" list="avpvh-at-speakers" value="${escapeHtml(segment.speaker)}" ${config.canEdit ? '' : 'disabled'}></label>
 			<label class="avpvh-at-text"><span>${escapeHtml(__('Transcriptie', 'avpvh-audio-transcriptie'))}</span><textarea ${config.canEdit ? '' : 'readonly'}>${escapeHtml(segment.text)}</textarea></label>
-			${config.canEdit ? `<div class="avpvh-at-row-actions"><button type="button" class="button avpvh-at-insert-row" title="${escapeHtml(__('Zin na dit fragment toevoegen', 'avpvh-audio-transcriptie'))}" aria-label="${escapeHtml(__('Zin na dit fragment toevoegen', 'avpvh-audio-transcriptie'))}">+</button><button type="button" class="button avpvh-at-delete-row" title="${escapeHtml(__('Deze zin verwijderen', 'avpvh-audio-transcriptie'))}" aria-label="${escapeHtml(__('Deze zin verwijderen', 'avpvh-audio-transcriptie'))}">−</button></div>` : ''}
+			${config.canEdit ? `<div class="avpvh-at-row-actions"><button type="button" class="button avpvh-at-insert-row" title="${escapeHtml(__('Zin na dit fragment toevoegen', 'avpvh-audio-transcriptie'))}" aria-label="${escapeHtml(__('Zin na dit fragment toevoegen', 'avpvh-audio-transcriptie'))}">+</button><button type="button" class="button avpvh-at-delete-row" title="${escapeHtml(__('Deze zin verwijderen', 'avpvh-audio-transcriptie'))}" aria-label="${escapeHtml(__('Deze zin verwijderen', 'avpvh-audio-transcriptie'))}">−</button><button type="button" class="button avpvh-at-split-row" title="${escapeHtml(__('Hier een nieuw deel beginnen', 'avpvh-audio-transcriptie'))}" aria-label="${escapeHtml(__('Hier een nieuw deel beginnen', 'avpvh-audio-transcriptie'))}">✂</button></div>` : ''}
 		</article>`;
 	}
 
@@ -538,6 +547,10 @@
 			row.querySelector('.avpvh-at-insert-row').addEventListener('click', () => {
 				setFocus(id, false);
 				insertSegment();
+			});
+			row.querySelector('.avpvh-at-split-row').addEventListener('click', () => {
+				setFocus(id, false);
+				void splitAt(id);
 			});
 			const deleteButton = row.querySelector('.avpvh-at-delete-row');
 			deleteButton.addEventListener('click', () => {
@@ -596,6 +609,175 @@
 		const player = app.querySelector('#avpvh-at-player');
 		if (player) {
 			player.currentTime = segment.start;
+		}
+	}
+
+	// Parts: split points with a title and summary. A part runs from its start
+	// to the next part's start; fragments starting exactly there go to the next.
+	function partList() {
+		const parts = current.parts || [];
+		return parts.map((part, index) => ({
+			...part,
+			end: parts[index + 1]?.start ?? null,
+			label: part.title || sprintf(__('Deel %d', 'avpvh-audio-transcriptie'), index + 1)
+		}));
+	}
+
+	function partSegments(part) {
+		return current.segments.filter((segment) => segment.start >= part.start && (null === part.end || segment.start < part.end));
+	}
+
+	function segmentsHtml() {
+		const parts = partList();
+		let next = 0;
+		return current.segments.map((segment) => {
+			let breaks = '';
+			while (parts[next] && parts[next].start <= segment.start) {
+				const part = parts[next];
+				breaks += `<div class="avpvh-at-part-break" data-part="${escapeHtml(part.id)}"><strong>${escapeHtml(part.label)}</strong> <span>${clock(part.start)} – ${clock(part.end ?? current.duration ?? 0)}</span></div>`;
+				next += 1;
+			}
+			return breaks + segmentRow(segment);
+		}).join('');
+	}
+
+	function renderParts() {
+		const parts = partList();
+		const nav = app.querySelector('#avpvh-at-part-nav');
+		if (nav) {
+			nav.innerHTML = parts.length ? `<span>${escapeHtml(__('Ga naar:', 'avpvh-audio-transcriptie'))}</span> ${parts.map((part) => `<button type="button" class="button-link" data-part="${escapeHtml(part.id)}">${escapeHtml(part.label)}</button>`).join(' · ')}` : '';
+			nav.hidden = !parts.length;
+			nav.querySelectorAll('[data-part]').forEach((button) => button.addEventListener('click', () => goToPart(button.dataset.part)));
+		}
+		const panel = app.querySelector('#avpvh-at-parts-panel');
+		if (!panel) {
+			return;
+		}
+		panel.hidden = !config.canEdit && !parts.length;
+		app.querySelector('#avpvh-at-parts-count').textContent = parts.length ? `(${parts.length})` : '';
+		const partSummaries = config.canEdit && (config.aiClientAvailable || defaults.summary_api_url);
+		const body = panel.querySelector('.avpvh-at-panel-body');
+		body.innerHTML = `${parts.length ? '' : `<p>${escapeHtml(__('Nog niet gesplitst. Klik bij een fragment op ✂ om daar een nieuw deel te beginnen.', 'avpvh-audio-transcriptie'))}</p>`}
+			${parts.map((part, index) => `<div class="avpvh-at-part" data-part="${escapeHtml(part.id)}">
+				<div class="avpvh-at-part-head">
+					<label>${escapeHtml(__('Naam', 'avpvh-audio-transcriptie'))} <input class="avpvh-at-part-title" type="text" value="${escapeHtml(part.title)}" placeholder="${escapeHtml(sprintf(__('Deel %d', 'avpvh-audio-transcriptie'), index + 1))}" ${config.canEdit ? '' : 'readonly'}></label>
+					<span>${clock(part.start)} – ${clock(part.end ?? current.duration ?? 0)} · ${escapeHtml(sprintf(_n('%d fragment', '%d fragmenten', partSegments(part).length, 'avpvh-audio-transcriptie'), partSegments(part).length))}</span>
+					<button type="button" class="button avpvh-at-part-go">${escapeHtml(__('Ga naar', 'avpvh-audio-transcriptie'))}</button>
+					${partSummaries ? `<button type="button" class="button avpvh-at-part-summary">${escapeHtml(part.summary ? __('Samenvatting opnieuw maken', 'avpvh-audio-transcriptie') : __('Samenvatting maken', 'avpvh-audio-transcriptie'))}</button>` : ''}
+					${config.canEdit && index > 0 ? `<button type="button" class="button-link avpvh-at-part-remove">${escapeHtml(__('Splitsing opheffen', 'avpvh-audio-transcriptie'))}</button>` : ''}
+					<span class="avpvh-at-part-result" aria-live="polite"></span>
+				</div>
+				<p class="description">${escapeHtml(__('Shortcode voor alleen dit deel:', 'avpvh-audio-transcriptie'))} <code>[avpvh_audio_transcriptie id="${current.id}" part="${escapeHtml(part.id)}" summary="1"]</code></p>
+				${part.summary ? `<div class="avpvh-at-summary-result">${part.summary}</div>` : ''}
+			</div>`).join('')}
+			${parts.length ? `<p class="description">${escapeHtml(__('De gewone shortcode toont alle delen met kopjes en een navigatie; met summary="1" ook de samenvattingen.', 'avpvh-audio-transcriptie'))} <code>[avpvh_audio_transcriptie id="${current.id}" summary="1"]</code></p>` : ''}
+			${config.canEdit && !partSummaries ? `<p class="description">${escapeHtml(__('Samenvattingen per deel vragen de WordPress AI Client of een directe LLM-API (Instellingen).', 'avpvh-audio-transcriptie'))}</p>` : ''}`;
+		body.querySelectorAll('.avpvh-at-part').forEach((element) => {
+			const id = element.dataset.part;
+			element.querySelector('.avpvh-at-part-go').addEventListener('click', () => goToPart(id));
+			element.querySelector('.avpvh-at-part-summary')?.addEventListener('click', (event) => createPartSummary(id, event.currentTarget, element.querySelector('.avpvh-at-part-result')));
+			element.querySelector('.avpvh-at-part-remove')?.addEventListener('click', () => {
+				void saveParts(current.parts.filter((part) => part.id !== id));
+			});
+			const title = element.querySelector('.avpvh-at-part-title');
+			if (config.canEdit) {
+				title.addEventListener('input', () => {
+					const part = current.parts.find((item) => item.id === id);
+					if (part) {
+						part.title = title.value;
+					}
+					clearTimeout(partsTimer);
+					partsTimer = setTimeout(() => saveParts(current.parts, false), 700);
+				});
+			}
+		});
+	}
+
+	function goToPart(id) {
+		const part = partList().find((item) => item.id === id);
+		const first = part ? partSegments(part)[0] : null;
+		if (first) {
+			jumpToSegment(first.id);
+		}
+	}
+
+	async function splitAt(segmentId) {
+		const segment = current.segments.find((item) => item.id === segmentId);
+		if (!segment) {
+			return;
+		}
+		const parts = (current.parts || []).map((part) => ({ ...part }));
+		if (parts.some((part) => part.start === segment.start) || (!parts.length && segment.start <= 0)) {
+			notice(__('Hier begint al een deel.', 'avpvh-audio-transcriptie'), 'warning');
+			return;
+		}
+		if (!parts.length) {
+			parts.push({ id: '', start: 0, title: '' });
+		}
+		parts.push({ id: '', start: segment.start, title: '' });
+		await saveParts(parts);
+	}
+
+	// Saves split points and titles. Re-renders the rows unless only a title changed while typing.
+	async function saveParts(parts, rerender = true) {
+		clearTimeout(partsTimer);
+		const job = current;
+		try {
+			const result = await api(`jobs/${job.id}/parts`, {
+				method: 'PUT',
+				body: JSON.stringify({ parts: parts.map(({ id, start, title }) => ({ id, start, title })) })
+			});
+			if (job !== current) {
+				return;
+			}
+			current.parts = result.parts;
+			if (rerender) {
+				renderSegments();
+				renderParts();
+			} else {
+				refreshPartLabels();
+			}
+		} catch (error) {
+			notice(error.message, 'error');
+		}
+	}
+
+	// Updates part names in the navigation and row breaks without rebuilding the panel being typed in.
+	function refreshPartLabels() {
+		partList().forEach((part) => {
+			app.querySelectorAll(`[data-part="${cssEscape(part.id)}"]`).forEach((element) => {
+				if (element.classList.contains('avpvh-at-part-break')) {
+					element.querySelector('strong').textContent = part.label;
+				} else if ('BUTTON' === element.tagName) {
+					element.textContent = part.label;
+				}
+			});
+		});
+	}
+
+	async function createPartSummary(id, button, result) {
+		const job = current;
+		const summaryPanel = app.querySelector('#avpvh-at-summary-panel');
+		button.disabled = true;
+		result.textContent = ` ${__('Correcties opslaan en samenvatting maken…', 'avpvh-audio-transcriptie')}`;
+		try {
+			await flushSave();
+			const response = await api(`jobs/${job.id}/summary`, {
+				method: 'POST',
+				body: JSON.stringify({
+					part: id,
+					procedure_prompt: summaryPanel?.querySelector('#avpvh-at-summary-procedure')?.value || '',
+					content_prompt: summaryPanel?.querySelector('#avpvh-at-summary-content')?.value || ''
+				})
+			});
+			if (job !== current) {
+				return;
+			}
+			current.parts = response.parts;
+			renderParts();
+		} catch (error) {
+			result.textContent = ` ${error.message}`;
+			button.disabled = false;
 		}
 	}
 
