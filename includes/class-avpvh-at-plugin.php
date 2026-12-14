@@ -897,7 +897,7 @@ final class AVPVH_AT_Plugin {
 	 * Sanitizes submitted parts: sorted, unique starts, the first at 0, and
 	 * new IDs for new parts. A single part means no split and is dropped.
 	 *
-	 * @param array<int|string, mixed>                                               $input    Untrusted parts.
+	 * @param array<int|string, mixed>                                                    $input    Untrusted parts.
 	 * @param array<int, array{id: string, start: float, title: string, summary: string}> $existing Stored parts.
 	 * @return array<int, array{id: string, start: float, title: string, summary: string}>
 	 */
@@ -965,7 +965,7 @@ final class AVPVH_AT_Plugin {
 	 * Start and end (null: until the end) of a part.
 	 *
 	 * @param array<int, array{id: string, start: float, title: string, summary: string}> $parts Parts.
-	 * @param string                                                                     $id    Part ID.
+	 * @param string                                                                      $id    Part ID.
 	 * @return array{0: array{id: string, start: float, title: string, summary: string}, 1: float|null, 2: int}|null Part, end, 1-based position.
 	 */
 	private static function find_part( array $parts, string $id ): ?array {
@@ -2258,7 +2258,7 @@ final class AVPVH_AT_Plugin {
 	 * A part's title, or "Deel N" when it has none.
 	 *
 	 * @param array{id: string, start: float, title: string, summary: string} $part     Part.
-	 * @param int                                                           $position 1-based position.
+	 * @param int                                                             $position 1-based position.
 	 * @return string
 	 */
 	private static function part_title( array $part, int $position ): string {
