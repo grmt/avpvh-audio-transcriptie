@@ -49,8 +49,11 @@ jobs:
       artifact: build-artifact
       prefixes: |
         avpvh_at
+      # The GitHub update check is only forbidden for WordPress.org plugins.
       ignore-codes: |
         missing_composer_json_file
+        plugin_updater_detected
+        update_modification_detected
 
   # PHPUnit on the WordPress test suite (WordPress core from Composer on
   # SQLite, so no MySQL service) on the floor and newest PHP, with coverage
