@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: AVPVH Audio Transcriptie 0.8.4\n"
+"Project-Id-Version: AVPVH Audio Transcriptie 0.8.5\n"
 "Report-Msgid-Bugs-To: https://github.com/grmt/avpvh-audio-transcriptie/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-14T20:52:32+00:00\n"
+"POT-Creation-Date: 2026-12-14T21:03:27+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: avpvh-audio-transcriptie\n"
@@ -35,7 +35,7 @@ msgid "AVPVH"
 msgstr ""
 
 #: includes/class-avpvh-at-plugin.php:155
-#: includes/class-avpvh-at-plugin.php:1902
+#: includes/class-avpvh-at-plugin.php:1905
 msgid "Transcriptie niet gevonden."
 msgstr ""
 
@@ -51,179 +51,183 @@ msgstr ""
 msgid "deel %1$s – %2$s"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:223
-#: assets/admin.js:330
+#: includes/class-avpvh-at-plugin.php:219
+msgid "Bewerken in de editor"
+msgstr ""
+
+#: includes/class-avpvh-at-plugin.php:226
+#: assets/admin.js:336
 msgid "Zoeken"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:224
+#: includes/class-avpvh-at-plugin.php:227
 msgid "Zoeken in uitspraken…"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:227
-#: assets/admin.js:496
-#: assets/admin.js:723
+#: includes/class-avpvh-at-plugin.php:230
+#: assets/admin.js:502
+#: assets/admin.js:729
 msgid "Spreker"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:229
+#: includes/class-avpvh-at-plugin.php:232
 msgid "Alle sprekers"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:236
-#: assets/admin.js:495
-#: assets/admin.js:723
+#: includes/class-avpvh-at-plugin.php:239
+#: assets/admin.js:501
+#: assets/admin.js:729
 msgid "Partij"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:238
+#: includes/class-avpvh-at-plugin.php:241
 msgid "Alle partijen"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:288
+#: includes/class-avpvh-at-plugin.php:291
 msgid "Wanneer een bevoegde gebruiker een audiotranscriptie start, worden de gekozen opname, bestandsgegevens, transcriptiefragmenten, sprekerslabels, partijlabels en een eventuele samenvattingsinstructie verzonden naar de transcriptieservice die de sitebeheerder heeft ingesteld. Als er een aparte samenvattings-API of WordPress AI-provider is ingesteld, worden de gecorrigeerde transcriptie en de samenvattingsinstructie naar die dienst verzonden. De transcriptietekst en maximaal 50 correctierevisies worden in de WordPress-database bewaard. Raadpleeg de ingestelde aanbieders voor hun voorwaarden over bewaartermijn, privacy en verwijdering."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:304
-#: includes/class-avpvh-at-plugin.php:322
+#: includes/class-avpvh-at-plugin.php:307
+#: includes/class-avpvh-at-plugin.php:325
 msgid "Audio Transcripties"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:305
+#: includes/class-avpvh-at-plugin.php:308
 #: assets/admin.js:83
-#: assets/admin.js:165
+#: assets/admin.js:171
 msgid "Transcripties"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:324
+#: includes/class-avpvh-at-plugin.php:327
 msgid "Editor laden…"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:602
+#: includes/class-avpvh-at-plugin.php:605
 msgid "Gebruik een geldige HTTPS-service-URL."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:605
+#: includes/class-avpvh-at-plugin.php:608
 msgid "Gebruik een geldige HTTPS-URL voor de samenvattings-API."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:695
+#: includes/class-avpvh-at-plugin.php:698
 msgid "Ongeldig audiobestand."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:704
+#: includes/class-avpvh-at-plugin.php:707
 msgid "De transcriptieservice gaf een onvolledig antwoord."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:724
+#: includes/class-avpvh-at-plugin.php:727
 msgid "De transcriptie kon niet in de database worden opgeslagen."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:754
+#: includes/class-avpvh-at-plugin.php:757
 msgid "Vul een naam voor de transcriptie in."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:820
+#: includes/class-avpvh-at-plugin.php:823
 msgid "Ongeldige segmenten."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:881
+#: includes/class-avpvh-at-plugin.php:884
 msgid "De correcties konden niet worden opgeslagen."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:906
+#: includes/class-avpvh-at-plugin.php:909
 msgid "Er is een nieuwere versie. Herlaad de transcriptie om wijzigingen samen te voegen."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1040
+#: includes/class-avpvh-at-plugin.php:1043
 msgid "Je mag geen WordPress-menu wijzigen."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1043
+#: includes/class-avpvh-at-plugin.php:1046
 msgid "Publiceer de pagina voordat je deze aan een menu toevoegt."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1057
+#: includes/class-avpvh-at-plugin.php:1060
 msgid "Het gekozen menu bestaat niet meer."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1069
+#: includes/class-avpvh-at-plugin.php:1072
 msgid "Het gekozen bovenliggende menu-item hoort niet bij dit menu."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1104
+#: includes/class-avpvh-at-plugin.php:1107
 msgid "De gekozen bloknavigatie bestaat niet meer."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1125
+#: includes/class-avpvh-at-plugin.php:1128
 msgid "Het gekozen onderdeel bestaat niet meer in de bloknavigatie."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1188
+#: includes/class-avpvh-at-plugin.php:1191
 msgid "Versie niet gevonden."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1209
+#: includes/class-avpvh-at-plugin.php:1212
 msgid "De versie kon niet worden teruggezet."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1257
+#: includes/class-avpvh-at-plugin.php:1260
 msgid "Stel onder Transcripties → Instellingen een samenvattings-API, model en eventueel API-key in."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1323
+#: includes/class-avpvh-at-plugin.php:1326
 msgid "De WordPress AI-provider gaf geen tekst terug."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1340
+#: includes/class-avpvh-at-plugin.php:1343
 msgid "Kies eerst een model voor de samenvattings-API."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1359
+#: includes/class-avpvh-at-plugin.php:1362
 msgid "Werk uitsluitend op basis van de transcriptie en verzin geen feiten."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1369
+#: includes/class-avpvh-at-plugin.php:1372
 msgid "De transcriptie kon niet naar JSON worden omgezet."
 msgstr ""
 
 #. translators: %d is an HTTP status code returned by the configured summary API.
-#: includes/class-avpvh-at-plugin.php:1387
+#: includes/class-avpvh-at-plugin.php:1390
 #, php-format
 msgid "Samenvattings-API-fout (%d)."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1393
+#: includes/class-avpvh-at-plugin.php:1396
 msgid "De samenvattings-API gaf geen tekst terug."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1485
+#: includes/class-avpvh-at-plugin.php:1488
 msgid "De voortgang kon niet worden opgeslagen."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1592
+#: includes/class-avpvh-at-plugin.php:1595
 msgid "De transcriptieservice of servicesleutel ontbreekt."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1607
+#: includes/class-avpvh-at-plugin.php:1610
 msgid "De aanvraag kon niet naar JSON worden omgezet."
 msgstr ""
 
 #. translators: %d is an HTTP status code returned by the configured service.
-#: includes/class-avpvh-at-plugin.php:1621
+#: includes/class-avpvh-at-plugin.php:1624
 #, php-format
 msgid "Transcriptieservicefout (%d)."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1648
+#: includes/class-avpvh-at-plugin.php:1651
 msgid "Werk uitsluitend op basis van de transcriptie. Maak duidelijk onderscheid tussen wat letterlijk is besproken en eventuele gevolgtrekkingen. Verzin geen feiten."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1649
+#: includes/class-avpvh-at-plugin.php:1652
 msgid "Behandel de deelnemers en rollen, kernpunten per onderwerp, standpunten per partij, besluiten, actiepunten, openstaande vragen en relevante tijdstippen."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1712
+#: includes/class-avpvh-at-plugin.php:1715
 msgid "Naamloos submenu"
 msgstr ""
 
@@ -281,611 +285,611 @@ msgstr ""
 msgid "Instellingen"
 msgstr ""
 
-#: assets/admin.js:136
+#: assets/admin.js:142
 msgid "Niet alle wijzigingen zijn opgeslagen. Toch de editor verlaten?"
 msgstr ""
 
-#: assets/admin.js:157
+#: assets/admin.js:163
 msgid "Transcripties laden"
 msgstr ""
 
-#: assets/admin.js:167
+#: assets/admin.js:173
 msgid "Nog geen transcripties."
 msgstr ""
 
-#: assets/admin.js:171
+#: assets/admin.js:177
 msgid "Nieuwe transcriptie"
 msgstr ""
 
-#: assets/admin.js:173
+#: assets/admin.js:179
 msgid "Titel"
 msgstr ""
 
-#: assets/admin.js:174
+#: assets/admin.js:180
 msgid "Transcriptie-engine"
 msgstr ""
 
-#: assets/admin.js:175
+#: assets/admin.js:181
 msgid "Model"
 msgstr ""
 
-#: assets/admin.js:176
+#: assets/admin.js:182
 msgid "Taal"
 msgstr ""
 
-#: assets/admin.js:177
+#: assets/admin.js:183
 msgid "Blokgrootte (minuten)"
 msgstr ""
 
-#: assets/admin.js:178
-#: assets/admin.js:479
+#: assets/admin.js:184
+#: assets/admin.js:485
 msgid "Audio"
 msgstr ""
 
-#: assets/admin.js:179
+#: assets/admin.js:185
 msgid "Start transcriptie"
 msgstr ""
 
-#: assets/admin.js:182
+#: assets/admin.js:188
 msgid "Prompt en glossary voor deze transcriptie"
 msgstr ""
 
-#: assets/admin.js:183
+#: assets/admin.js:189
 msgid "Prompt"
 msgstr ""
 
-#: assets/admin.js:184
+#: assets/admin.js:190
 msgid "Glossary"
 msgstr ""
 
-#: assets/admin.js:184
-#: assets/admin.js:1192
+#: assets/admin.js:190
+#: assets/admin.js:1198
 msgid "Eén term per regel of komma-gescheiden"
 msgstr ""
 
-#: assets/admin.js:200
+#: assets/admin.js:206
 msgid "Open transcriptie"
 msgstr ""
 
-#: assets/admin.js:208
+#: assets/admin.js:214
 msgid "Kies eerst een audiobestand."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: assets/admin.js:259
+#: assets/admin.js:265
 #, js-format
 msgid "Upload mislukt (HTTP %d)."
 msgstr ""
 
-#: assets/admin.js:264
+#: assets/admin.js:270
 msgid "De uploadverbinding is mislukt."
 msgstr ""
 
-#: assets/admin.js:273
+#: assets/admin.js:279
 msgid "Transcriptie laden"
 msgstr ""
 
-#: assets/admin.js:297
+#: assets/admin.js:303
 msgid "Overzicht"
 msgstr ""
 
-#: assets/admin.js:299
-#: assets/admin.js:440
+#: assets/admin.js:305
+#: assets/admin.js:446
 msgid "Naam wijzigen"
 msgstr ""
 
-#: assets/admin.js:305
-#: assets/admin.js:329
-#: assets/admin.js:480
-#: assets/admin.js:497
-#: assets/admin.js:698
-#: assets/admin.js:721
-#: assets/admin.js:723
+#: assets/admin.js:311
+#: assets/admin.js:335
+#: assets/admin.js:486
+#: assets/admin.js:503
+#: assets/admin.js:704
+#: assets/admin.js:727
+#: assets/admin.js:729
 msgid "Transcriptie"
 msgstr ""
 
-#: assets/admin.js:306
+#: assets/admin.js:312
 msgid "Bestanden & opslag"
 msgstr ""
 
-#: assets/admin.js:307
+#: assets/admin.js:313
 msgid "Geschiedenis"
 msgstr ""
 
-#: assets/admin.js:309
+#: assets/admin.js:315
 msgid "Exporteren"
 msgstr ""
 
-#: assets/admin.js:310
+#: assets/admin.js:316
 msgid "HTML-bestand"
 msgstr ""
 
-#: assets/admin.js:311
+#: assets/admin.js:317
 msgid "Markdown-tabel"
 msgstr ""
 
-#: assets/admin.js:321
-#: assets/admin.js:777
+#: assets/admin.js:327
+#: assets/admin.js:783
 msgid "Transcriptiepagina maken"
 msgstr ""
 
-#: assets/admin.js:322
+#: assets/admin.js:328
 msgid "Open deze sectie om de shortcode te bekijken of een WordPress-pagina te maken."
 msgstr ""
 
-#: assets/admin.js:325
-#: assets/admin.js:1122
+#: assets/admin.js:331
+#: assets/admin.js:1128
 msgid "Samenvatting maken"
 msgstr ""
 
-#: assets/admin.js:325
-#: assets/admin.js:418
-#: assets/admin.js:699
+#: assets/admin.js:331
+#: assets/admin.js:424
+#: assets/admin.js:705
 msgid "Samenvatting"
 msgstr ""
 
-#: assets/admin.js:326
+#: assets/admin.js:332
 msgid "Open deze sectie om een samenvatting te laten maken."
 msgstr ""
 
-#: assets/admin.js:441
+#: assets/admin.js:447
 msgid "Naam transcriptie"
 msgstr ""
 
-#: assets/admin.js:442
+#: assets/admin.js:448
 msgid "Dit wijzigt de naam in WordPress en in nieuwe exports. Het oorspronkelijke audiobestand en eerder gemaakte TXT-, SRT- en audiofragmentbestanden worden niet hernoemd: die bestanden staan buiten de beheerde transcriptiedatabase."
 msgstr ""
 
-#: assets/admin.js:443
+#: assets/admin.js:449
 msgid "Naam opslaan"
 msgstr ""
 
-#: assets/admin.js:449
+#: assets/admin.js:455
 msgid "Vul een naam in."
 msgstr ""
 
-#: assets/admin.js:463
+#: assets/admin.js:469
 msgid "Naam opgeslagen."
 msgstr ""
 
-#: assets/admin.js:477
+#: assets/admin.js:483
 msgid "Bestanden en opslag"
 msgstr ""
 
-#: assets/admin.js:479
+#: assets/admin.js:485
 msgid "Geen audiolocatie beschikbaar"
 msgstr ""
 
 #. translators: 1: transcription ID, 2: number of segments.
-#: assets/admin.js:482
+#: assets/admin.js:488
 #, js-format
 msgid "WordPress-database, transcriptie %1$d; %2$d fragment."
 msgid_plural "WordPress-database, transcriptie %1$d; %2$d fragmenten."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/admin.js:486
+#: assets/admin.js:492
 msgid "Correctiehistorie"
 msgstr ""
 
-#: assets/admin.js:486
+#: assets/admin.js:492
 msgid "WordPress-database; maximaal 50 bewaarde revisies."
 msgstr ""
 
-#: assets/admin.js:487
+#: assets/admin.js:493
 msgid "HTML/Markdown-export"
 msgstr ""
 
-#: assets/admin.js:487
+#: assets/admin.js:493
 msgid "Wordt door de browser in de map Downloads geplaatst."
 msgstr ""
 
-#: assets/admin.js:488
+#: assets/admin.js:494
 msgid "WordPress-pagina"
 msgstr ""
 
-#: assets/admin.js:488
+#: assets/admin.js:494
 msgid "Gebruik “Transcriptiepagina maken” om een live pagina te maken die altijd de actuele databaseversie toont."
 msgstr ""
 
-#: assets/admin.js:494
+#: assets/admin.js:500
 msgid "Speel vanaf dit fragment"
 msgstr ""
 
-#: assets/admin.js:498
+#: assets/admin.js:504
 msgid "Zin na dit fragment toevoegen"
 msgstr ""
 
-#: assets/admin.js:498
-#: assets/admin.js:543
+#: assets/admin.js:504
+#: assets/admin.js:549
 msgid "Deze zin verwijderen"
 msgstr ""
 
-#: assets/admin.js:537
+#: assets/admin.js:543
 msgid "Zeker?"
 msgstr ""
 
-#: assets/admin.js:538
+#: assets/admin.js:544
 msgid "Klik nogmaals om deze zin te verwijderen"
 msgstr ""
 
-#: assets/admin.js:684
+#: assets/admin.js:690
 msgid "Kies eerst de zin die je wilt verwijderen."
 msgstr ""
 
-#: assets/admin.js:703
+#: assets/admin.js:709
 msgid "Spreker onbekend"
 msgstr ""
 
-#: assets/admin.js:723
+#: assets/admin.js:729
 msgid "Tijd"
 msgstr ""
 
 #. translators: %d: number of matching segments.
-#: assets/admin.js:752
+#: assets/admin.js:758
 #, js-format
 msgid "%d resultaat"
 msgid_plural "%d resultaten"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/admin.js:754
+#: assets/admin.js:760
 msgid "Geen resultaten"
 msgstr ""
 
-#: assets/admin.js:771
+#: assets/admin.js:777
 msgid "Publicatieopties laden"
 msgstr ""
 
-#: assets/admin.js:777
-#: assets/admin.js:835
+#: assets/admin.js:783
+#: assets/admin.js:841
 msgid "Transcriptiepagina bijwerken"
 msgstr ""
 
-#: assets/admin.js:779
+#: assets/admin.js:785
 msgid "De pagina gebruikt de actuele transcriptie uit de editor; latere correcties verschijnen dus automatisch."
 msgstr ""
 
-#: assets/admin.js:780
+#: assets/admin.js:786
 msgid "Benodigde shortcode"
 msgstr ""
 
-#: assets/admin.js:780
+#: assets/admin.js:786
 msgid "Kopiëren"
 msgstr ""
 
-#: assets/admin.js:781
+#: assets/admin.js:787
 msgid "Plak deze shortcode in een shortcodeblok op een bestaande pagina. “Pagina maken” doet dit automatisch."
 msgstr ""
 
-#: assets/admin.js:782
+#: assets/admin.js:788
 msgid "Paginatitel"
 msgstr ""
 
-#: assets/admin.js:783
+#: assets/admin.js:789
 msgid "Status"
 msgstr ""
 
-#: assets/admin.js:783
+#: assets/admin.js:789
 msgid "Concept"
 msgstr ""
 
-#: assets/admin.js:783
+#: assets/admin.js:789
 msgid "Gepubliceerd"
 msgstr ""
 
-#: assets/admin.js:784
+#: assets/admin.js:790
 msgid "WordPress-menu"
 msgstr ""
 
-#: assets/admin.js:784
+#: assets/admin.js:790
 msgid "Niet toevoegen / huidige menuplaats behouden"
 msgstr ""
 
-#: assets/admin.js:785
+#: assets/admin.js:791
 msgid "Onder bestaand menu-item"
 msgstr ""
 
-#: assets/admin.js:785
-#: assets/admin.js:795
+#: assets/admin.js:791
+#: assets/admin.js:801
 msgid "Op hoofdniveau"
 msgstr ""
 
-#: assets/admin.js:786
+#: assets/admin.js:792
 msgid "Kies Gepubliceerd om de pagina voor bezoekers bereikbaar te maken. Menuplaatsing vereist het WordPress-recht om menu’s te wijzigen."
 msgstr ""
 
-#: assets/admin.js:787
-#: assets/admin.js:834
+#: assets/admin.js:793
+#: assets/admin.js:840
 msgid "Pagina bijwerken"
 msgstr ""
 
-#: assets/admin.js:787
+#: assets/admin.js:793
 msgid "Pagina maken"
 msgstr ""
 
-#: assets/admin.js:812
+#: assets/admin.js:818
 msgid "Shortcode gekopieerd"
 msgstr ""
 
-#: assets/admin.js:814
+#: assets/admin.js:820
 msgid "Shortcode geselecteerd; druk op Ctrl+C"
 msgstr ""
 
-#: assets/admin.js:822
+#: assets/admin.js:828
 msgid "Pagina opslaan…"
 msgstr ""
 
-#: assets/admin.js:833
+#: assets/admin.js:839
 msgid "Opgeslagen."
 msgstr ""
 
-#: assets/admin.js:833
+#: assets/admin.js:839
 msgid "Bekijk pagina"
 msgstr ""
 
-#: assets/admin.js:833
+#: assets/admin.js:839
 msgid "Bewerk in WordPress"
 msgstr ""
 
-#: assets/admin.js:851
-#: assets/admin.js:903
+#: assets/admin.js:857
+#: assets/admin.js:909
 msgid "Wijzigingen…"
 msgstr ""
 
-#: assets/admin.js:887
+#: assets/admin.js:893
 msgid "Opslaan…"
 msgstr ""
 
-#: assets/admin.js:903
+#: assets/admin.js:909
 msgid "Opgeslagen"
 msgstr ""
 
-#: assets/admin.js:913
+#: assets/admin.js:919
 msgid "Er was een nieuwere versie; je wijzigingen zijn daarmee samengevoegd."
 msgstr ""
 
-#: assets/admin.js:916
+#: assets/admin.js:922
 msgid "Niet opgeslagen"
 msgstr ""
 
-#: assets/admin.js:917
+#: assets/admin.js:923
 msgid "Er is een nieuwere versie. Kopieer je laatste wijzigingen en herlaad de transcriptie om ze samen te voegen."
 msgstr ""
 
-#: assets/admin.js:920
+#: assets/admin.js:926
 msgid "Opslaan mislukt; nieuwe poging…"
 msgstr ""
 
-#: assets/admin.js:1053
+#: assets/admin.js:1059
 msgid "Geschiedenis laden…"
 msgstr ""
 
 #. translators: 1: revision number, 2: date and time of the revision.
-#: assets/admin.js:1058
+#: assets/admin.js:1064
 #, js-format
 msgid "Versie %1$d · %2$s"
 msgstr ""
 
-#: assets/admin.js:1062
+#: assets/admin.js:1068
 msgid "Correctiegeschiedenis"
 msgstr ""
 
-#: assets/admin.js:1062
+#: assets/admin.js:1068
 msgid "Nog geen eerdere versies."
 msgstr ""
 
-#: assets/admin.js:1064
+#: assets/admin.js:1070
 msgid "Deze versie terugzetten? De huidige versie blijft in de geschiedenis bewaard."
 msgstr ""
 
-#: assets/admin.js:1111
+#: assets/admin.js:1117
 msgid "Bestaande samenvatting"
 msgstr ""
 
 #. translators: %s: how the summary is generated, e.g. the transcription service.
-#: assets/admin.js:1114
+#: assets/admin.js:1120
 #, js-format
 msgid "Route: %s."
 msgstr ""
 
-#: assets/admin.js:1116
+#: assets/admin.js:1122
 msgid "Samenvatting is nog niet geconfigureerd."
 msgstr ""
 
-#: assets/admin.js:1116
+#: assets/admin.js:1122
 msgid "Configureer een WordPress AI-connector, vul onder Instellingen de directe LLM API-URL en het model in, of stel de transcriptieservice in."
 msgstr ""
 
-#: assets/admin.js:1117
+#: assets/admin.js:1123
 msgid "Er wordt op de achtergrond een samenvatting gemaakt; deze verschijnt hier zodra hij klaar is."
 msgstr ""
 
-#: assets/admin.js:1118
+#: assets/admin.js:1124
 msgid "Procedurele toelichting"
 msgstr ""
 
-#: assets/admin.js:1119
+#: assets/admin.js:1125
 msgid "Beschrijf hier de werkwijze, structuur, zorgvuldigheid en gewenste vorm van het resultaat."
 msgstr ""
 
-#: assets/admin.js:1120
+#: assets/admin.js:1126
 msgid "Inhoudelijke toelichting"
 msgstr ""
 
-#: assets/admin.js:1121
+#: assets/admin.js:1127
 msgid "Beschrijf hier welke onderwerpen, vragen, partijen of accenten inhoudelijk extra aandacht moeten krijgen."
 msgstr ""
 
-#: assets/admin.js:1123
+#: assets/admin.js:1129
 msgid "Open instellingen"
 msgstr ""
 
-#: assets/admin.js:1131
+#: assets/admin.js:1137
 msgid "centrale WordPress AI Client"
 msgstr ""
 
-#: assets/admin.js:1133
+#: assets/admin.js:1139
 msgid "direct ingestelde LLM-API"
 msgstr ""
 
-#: assets/admin.js:1133
+#: assets/admin.js:1139
 msgid "transcriptieservice"
 msgstr ""
 
-#: assets/admin.js:1144
+#: assets/admin.js:1150
 msgid "Correcties opslaan en samenvatting maken…"
 msgstr ""
 
-#: assets/admin.js:1158
+#: assets/admin.js:1164
 msgid "Samenvatting gemaakt."
 msgstr ""
 
-#: assets/admin.js:1161
+#: assets/admin.js:1167
 msgid "De samenvatting is gestart en verschijnt zodra deze klaar is."
 msgstr ""
 
-#: assets/admin.js:1174
+#: assets/admin.js:1180
 msgid "Instellingen laden"
 msgstr ""
 
-#: assets/admin.js:1181
+#: assets/admin.js:1187
 msgid "Transcriptieservice"
 msgstr ""
 
-#: assets/admin.js:1182
+#: assets/admin.js:1188
 msgid "De service-URL bepaalt met welke API de plugin praat. De gekozen engine, modelversie, prompt, glossary en blokgrootte worden bij iedere nieuwe opdracht aan die API meegestuurd."
 msgstr ""
 
-#: assets/admin.js:1183
+#: assets/admin.js:1189
 msgid "Service-URL"
 msgstr ""
 
-#: assets/admin.js:1184
+#: assets/admin.js:1190
 msgid "Servicesleutel"
 msgstr ""
 
-#: assets/admin.js:1185
+#: assets/admin.js:1191
 msgid "Standaard transcriptie-instellingen"
 msgstr ""
 
-#: assets/admin.js:1186
+#: assets/admin.js:1192
 msgid "Transcriptie-engine/provider"
 msgstr ""
 
-#: assets/admin.js:1187
+#: assets/admin.js:1193
 msgid "Modelversie"
 msgstr ""
 
-#: assets/admin.js:1188
+#: assets/admin.js:1194
 msgid "Taalcode"
 msgstr ""
 
-#: assets/admin.js:1189
+#: assets/admin.js:1195
 msgid "Blokgrootte in minuten"
 msgstr ""
 
-#: assets/admin.js:1190
+#: assets/admin.js:1196
 msgid "Advies: 10 minuten is een goed uitgangspunt voor lange gesprekken. Gebruik 5 minuten bij weinig geheugen of snelle tussentijdse resultaten; 15–20 minuten kan bij ruime capaciteit en levert meer context per blok."
 msgstr ""
 
-#: assets/admin.js:1191
+#: assets/admin.js:1197
 msgid "Standaardprompt"
 msgstr ""
 
-#: assets/admin.js:1192
+#: assets/admin.js:1198
 msgid "Standaardglossary"
 msgstr ""
 
-#: assets/admin.js:1193
+#: assets/admin.js:1199
 msgid "Status:"
 msgstr ""
 
-#: assets/admin.js:1193
-#: assets/admin.js:1204
+#: assets/admin.js:1199
+#: assets/admin.js:1210
 msgid "sleutel geregistreerd"
 msgstr ""
 
-#: assets/admin.js:1193
+#: assets/admin.js:1199
 msgid "niet ingesteld"
 msgstr ""
 
-#: assets/admin.js:1194
+#: assets/admin.js:1200
 msgid "Samenvatting en AI-provider"
 msgstr ""
 
-#: assets/admin.js:1195
+#: assets/admin.js:1201
 msgid "WordPress AI Client:"
 msgstr ""
 
-#: assets/admin.js:1195
+#: assets/admin.js:1201
 msgid "provider beschikbaar; deze route krijgt voorrang"
 msgstr ""
 
-#: assets/admin.js:1195
+#: assets/admin.js:1201
 msgid "nog geen geschikte connector geconfigureerd"
 msgstr ""
 
-#: assets/admin.js:1196
+#: assets/admin.js:1202
 msgid "De onderstaande directe chat-completions-instellingen blijven beschikbaar als terugval wanneer WordPress geen AI-provider heeft."
 msgstr ""
 
-#: assets/admin.js:1197
+#: assets/admin.js:1203
 msgid "LLM API-URL"
 msgstr ""
 
-#: assets/admin.js:1198
+#: assets/admin.js:1204
 msgid "LLM API-key"
 msgstr ""
 
-#: assets/admin.js:1198
+#: assets/admin.js:1204
 msgid "API-key; leeg laten om de bestaande te behouden"
 msgstr ""
 
-#: assets/admin.js:1199
+#: assets/admin.js:1205
 msgid "LLM-model"
 msgstr ""
 
-#: assets/admin.js:1199
+#: assets/admin.js:1205
 msgid "Modelnaam van de provider"
 msgstr ""
 
-#: assets/admin.js:1200
+#: assets/admin.js:1206
 msgid "Standaard procedurele toelichting"
 msgstr ""
 
-#: assets/admin.js:1201
+#: assets/admin.js:1207
 msgid "Werkwijze, opbouw, voorzichtigheid en gewenste uitvoervorm."
 msgstr ""
 
-#: assets/admin.js:1202
+#: assets/admin.js:1208
 msgid "Standaard inhoudelijke toelichting"
 msgstr ""
 
-#: assets/admin.js:1203
+#: assets/admin.js:1209
 msgid "Onderwerpen, vragen en accenten die inhoudelijk moeten worden behandeld."
 msgstr ""
 
-#: assets/admin.js:1204
+#: assets/admin.js:1210
 msgid "Status LLM-key:"
 msgstr ""
 
-#: assets/admin.js:1204
+#: assets/admin.js:1210
 msgid "niet ingesteld of niet vereist"
 msgstr ""
 
-#: assets/admin.js:1205
+#: assets/admin.js:1211
 msgid "Instellingen opslaan"
 msgstr ""
 
-#: assets/admin.js:1233
+#: assets/admin.js:1239
 msgid "Instellingen opgeslagen; transcriptiesleutel geldig ✓"
 msgstr ""
 
-#: assets/admin.js:1233
+#: assets/admin.js:1239
 msgid "Instellingen opgeslagen; transcriptiesleutel ongeldig"
 msgstr ""
 
-#: assets/admin.js:1235
+#: assets/admin.js:1241
 msgid "Instellingen opgeslagen"
 msgstr ""

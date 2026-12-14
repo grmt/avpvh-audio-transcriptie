@@ -215,6 +215,9 @@ final class AVPVH_AT_Plugin {
 					}
 					?>
 				</p>
+				<?php if ( self::can_upload() ) : ?>
+					<p class="avpvh-at-public-edit"><a href="<?php echo esc_url( admin_url( 'admin.php?page=avpvh-audio-transcriptie&job=' . $job_id ) ); ?>"><?php echo esc_html__( 'Bewerken in de editor', 'avpvh-audio-transcriptie' ); ?></a></p>
+				<?php endif; ?>
 				<?php if ( '' !== (string) $row->audio_url ) : ?>
 					<audio class="avpvh-at-public-player" controls preload="metadata" src="<?php echo esc_url( $row->audio_url ); ?>"></audio>
 				<?php endif; ?>

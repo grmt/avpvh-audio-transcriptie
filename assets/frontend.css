@@ -25,6 +25,15 @@
 	color: var(--avpvh-at-muted);
 }
 
+.avpvh-at-public-edit {
+	margin-top: 0;
+	font-size: 0.9em;
+}
+
+.avpvh-at-public-edit a {
+	color: var(--avpvh-at-accent);
+}
+
 .avpvh-at-public-player {
 	width: 100%;
 }

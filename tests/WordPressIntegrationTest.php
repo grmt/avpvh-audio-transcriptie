@@ -154,6 +154,20 @@ final class WordPressIntegrationTest extends RestTestCase {
 		$this->assertStringNotContainsString( 'deel ', do_shortcode( '[avpvh_audio_transcriptie id="' . $id . '" from="soon" to=""]' ), 'Invalid or empty times mean the whole recording.' );
 	}
 
+	public function test_shortcode_links_editors_to_the_job(): void {
+		$id   = $this->job();
+		$link = 'admin.php?page=avpvh-audio-transcriptie&#038;job=' . $id;
+
+		wp_set_current_user( 0 );
+		$this->assertStringNotContainsString( $link, do_shortcode( '[avpvh_audio_transcriptie id="' . $id . '"]' ), 'Visitors see no editor link.' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertStringNotContainsString( $link, do_shortcode( '[avpvh_audio_transcriptie id="' . $id . '"]' ), 'Readers who cannot edit see no editor link.' );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		$this->assertStringContainsString( $link, do_shortcode( '[avpvh_audio_transcriptie id="' . $id . '"]' ) );
+	}
+
 	public function test_shortcode_without_audio_has_no_player(): void {
 		$id = $this->job( array( 'audio_url' => '' ) );
 
