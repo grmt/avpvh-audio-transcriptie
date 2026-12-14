@@ -4,7 +4,7 @@ Tags: audio, transcription, speech-to-text, editor, accessibility
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 0.8.5
+Stable tag: 0.8.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,10 @@ See `docs/service-api.md` in the public source repository linked from the plugin
 This plugin can process voice recordings, transcript text, speaker labels, and group labels. These may contain personal data. The plugin adds suggested text to the WordPress privacy policy guide. Site administrators remain responsible for access control, retention, participant information, consent or another lawful basis, and the terms of their configured service.
 
 == Changelog ==
+
+= 0.8.6 =
+
+* Editors jump from the public page straight to a fragment in the editor: every fragment has a ✎ link, and the "Bewerken in de editor" link follows the fragment last played or clicked. The editor focuses that fragment's text and cues the audio there (`&segment=ID`).
 
 = 0.8.5 =
 
@@ -168,6 +172,10 @@ This plugin can process voice recordings, transcript text, speaker labels, and g
 * Initial public development release.
 
 == Upgrade Notice ==
+
+= 0.8.6 =
+
+Editor links from the public page open the editor at the right fragment.
 
 = 0.8.5 =
 

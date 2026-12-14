@@ -7,7 +7,17 @@
 		const speaker = transcript.querySelector('.avpvh-at-public-speaker');
 		const party = transcript.querySelector('.avpvh-at-public-party');
 		const rows = [...transcript.querySelectorAll('.avpvh-at-public-segment')];
+		const editLink = transcript.querySelector('.avpvh-at-public-edit a');
 		const from = Number(transcript.dataset.from) || 0;
+
+		// The header's editor link follows the fragment last played or clicked.
+		const remember = (row) => {
+			if (editLink && row?.dataset.id) {
+				const url = new URL(editLink.href);
+				url.searchParams.set('segment', row.dataset.id);
+				editLink.href = url.toString();
+			}
+		};
 		const to = transcript.dataset.to === undefined ? Infinity : Number(transcript.dataset.to);
 
 		if (audio) {
@@ -26,6 +36,7 @@
 				if (audio.currentTime >= to) {
 					audio.pause();
 				}
+				remember(rows.filter((row) => Number(row.dataset.start) <= audio.currentTime).pop());
 			});
 		}
 
@@ -45,6 +56,7 @@
 		party.addEventListener('change', filter);
 		rows.forEach((row) => {
 			row.querySelector('.avpvh-at-public-time').addEventListener('click', () => {
+				remember(row);
 				if (!audio) {
 					return;
 				}

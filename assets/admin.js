@@ -100,9 +100,10 @@
 			});
 		});
 		// The public transcript links admins straight to a job: admin.php?page=avpvh-audio-transcriptie&job=ID.
-		const requested = Number(new URLSearchParams(window.location.search).get('job'));
+		const params = new URLSearchParams(window.location.search);
+		const requested = Number(params.get('job'));
 		if (Number.isInteger(requested) && requested > 0) {
-			openJob(requested);
+			openJob(requested, params.get('segment'));
 		} else {
 			renderJobList();
 		}
@@ -272,7 +273,7 @@
 		});
 	}
 
-	async function openJob(id) {
+	async function openJob(id, segmentId = null) {
 		resetEditorState();
 		const generation = ++viewGeneration;
 		const view = app.querySelector('#avpvh-at-view');
@@ -284,6 +285,9 @@
 			}
 			current = job;
 			renderEditor();
+			if (segmentId) {
+				jumpToSegment(segmentId);
+			}
 			if (shouldPoll()) {
 				pollTimer = setTimeout(poll, 3000);
 			}
@@ -575,6 +579,23 @@
 		const row = id ? app.querySelector(`.avpvh-at-segment[data-id="${cssEscape(id)}"]`) : null;
 		if (scroll && row) {
 			row.scrollIntoView({ block: 'nearest' });
+		}
+	}
+
+	// Opens the editor at a fragment linked from the public page: focus its
+	// text and cue the audio there without playing.
+	function jumpToSegment(id) {
+		const segment = current.segments.find((item) => item.id === id);
+		const row = segment ? app.querySelector(`.avpvh-at-segment[data-id="${cssEscape(id)}"]`) : null;
+		if (!row) {
+			return;
+		}
+		setFocus(id, false);
+		row.scrollIntoView({ block: 'center' });
+		row.querySelector('textarea')?.focus({ preventScroll: true });
+		const player = app.querySelector('#avpvh-at-player');
+		if (player) {
+			player.currentTime = segment.start;
 		}
 	}
 

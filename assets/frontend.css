@@ -75,6 +75,23 @@
 	background: rgba(23, 105, 170, 0.04);
 }
 
+.avpvh-at-public.can-edit .avpvh-at-public-segment {
+	grid-template-columns: 6rem 1fr auto;
+}
+
+.avpvh-at-public-edit-segment {
+	align-self: start;
+	color: var(--avpvh-at-muted);
+	text-decoration: none;
+	opacity: 0.4;
+}
+
+.avpvh-at-public-segment:hover .avpvh-at-public-edit-segment,
+.avpvh-at-public-edit-segment:focus {
+	color: var(--avpvh-at-accent);
+	opacity: 1;
+}
+
 .avpvh-at-public-time {
 	align-self: start;
 	border: 0;
@@ -115,7 +132,8 @@
 		position: static;
 	}
 
-	.avpvh-at-public-segment {
+	.avpvh-at-public-segment,
+	.avpvh-at-public.can-edit .avpvh-at-public-segment {
 		grid-template-columns: 1fr;
 	}
 }

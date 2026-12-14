@@ -187,10 +187,12 @@ final class AVPVH_AT_Plugin {
 		wp_enqueue_style( 'avpvh-at-frontend', AVPVH_AT_URL . 'assets/frontend.css', array(), AVPVH_AT_VERSION );
 		wp_enqueue_script( 'avpvh-at-frontend', AVPVH_AT_URL . 'assets/frontend.js', array(), AVPVH_AT_VERSION, true );
 
-		$instance = wp_unique_id( 'avpvh-at-public-' );
+		$instance  = wp_unique_id( 'avpvh-at-public-' );
+		$edit_url  = self::can_upload() ? admin_url( 'admin.php?page=avpvh-audio-transcriptie&job=' . $job_id ) : '';
+		$edit_text = __( 'Bewerken in de editor', 'avpvh-audio-transcriptie' );
 		ob_start();
 		?>
-		<section id="<?php echo esc_attr( $instance ); ?>" class="avpvh-at-public" data-job-id="<?php echo esc_attr( (string) $job_id ); ?>" data-from="<?php echo esc_attr( (string) $from ); ?>"<?php echo null === $to ? '' : ' data-to="' . esc_attr( (string) $to ) . '"'; ?>>
+		<section id="<?php echo esc_attr( $instance ); ?>" class="avpvh-at-public<?php echo '' !== $edit_url ? ' can-edit' : ''; ?>" data-job-id="<?php echo esc_attr( (string) $job_id ); ?>" data-from="<?php echo esc_attr( (string) $from ); ?>"<?php echo null === $to ? '' : ' data-to="' . esc_attr( (string) $to ) . '"'; ?>>
 			<header class="avpvh-at-public-header">
 				<h2><?php echo esc_html( $title ); ?></h2>
 				<p class="avpvh-at-public-summary">
@@ -215,8 +217,8 @@ final class AVPVH_AT_Plugin {
 					}
 					?>
 				</p>
-				<?php if ( self::can_upload() ) : ?>
-					<p class="avpvh-at-public-edit"><a href="<?php echo esc_url( admin_url( 'admin.php?page=avpvh-audio-transcriptie&job=' . $job_id ) ); ?>"><?php echo esc_html__( 'Bewerken in de editor', 'avpvh-audio-transcriptie' ); ?></a></p>
+				<?php if ( '' !== $edit_url ) : ?>
+					<p class="avpvh-at-public-edit"><a href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $edit_text ); ?></a></p>
 				<?php endif; ?>
 				<?php if ( '' !== (string) $row->audio_url ) : ?>
 					<audio class="avpvh-at-public-player" controls preload="metadata" src="<?php echo esc_url( $row->audio_url ); ?>"></audio>
@@ -253,8 +255,9 @@ final class AVPVH_AT_Plugin {
 					$party      = sanitize_text_field( (string) ( $segment['party'] ?? '' ) );
 					$text       = sanitize_textarea_field( (string) ( $segment['text'] ?? '' ) );
 					$searchable = $speaker . ' ' . $party . ' ' . $text;
+					$segment_id = sanitize_text_field( (string) ( $segment['id'] ?? '' ) );
 					?>
-					<article class="avpvh-at-public-segment" data-start="<?php echo esc_attr( (string) (float) ( $segment['start'] ?? 0 ) ); ?>" data-speaker="<?php echo esc_attr( $speaker ); ?>" data-party="<?php echo esc_attr( $party ); ?>" data-search="<?php echo esc_attr( $searchable ); ?>">
+					<article class="avpvh-at-public-segment" data-id="<?php echo esc_attr( $segment_id ); ?>" data-start="<?php echo esc_attr( (string) (float) ( $segment['start'] ?? 0 ) ); ?>" data-speaker="<?php echo esc_attr( $speaker ); ?>" data-party="<?php echo esc_attr( $party ); ?>" data-search="<?php echo esc_attr( $searchable ); ?>">
 						<button type="button" class="avpvh-at-public-time"><?php echo esc_html( self::format_time( (float) ( $segment['start'] ?? 0 ) ) ); ?></button>
 						<div>
 							<?php if ( '' !== $speaker || '' !== $party ) : ?>
@@ -269,6 +272,9 @@ final class AVPVH_AT_Plugin {
 							<?php endif; ?>
 							<p class="avpvh-at-public-text"><?php echo nl2br( esc_html( $text ) ); ?></p>
 						</div>
+						<?php if ( '' !== $edit_url && '' !== $segment_id ) : ?>
+							<a class="avpvh-at-public-edit-segment" href="<?php echo esc_url( add_query_arg( 'segment', rawurlencode( $segment_id ), $edit_url ) ); ?>" title="<?php echo esc_attr( $edit_text ); ?>" aria-label="<?php echo esc_attr( $edit_text ); ?>">&#9998;</a>
+						<?php endif; ?>
 					</article>
 				<?php endforeach; ?>
 			</div>

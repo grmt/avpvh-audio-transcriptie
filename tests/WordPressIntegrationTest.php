@@ -155,17 +155,23 @@ final class WordPressIntegrationTest extends RestTestCase {
 	}
 
 	public function test_shortcode_links_editors_to_the_job(): void {
-		$id   = $this->job();
+		$id   = $this->job( array( 'segments' => array( self::segment( 's1', 5, 'Hallo' ) ) ) );
 		$link = 'admin.php?page=avpvh-audio-transcriptie&#038;job=' . $id;
 
 		wp_set_current_user( 0 );
-		$this->assertStringNotContainsString( $link, do_shortcode( '[avpvh_audio_transcriptie id="' . $id . '"]' ), 'Visitors see no editor link.' );
+		$html = do_shortcode( '[avpvh_audio_transcriptie id="' . $id . '"]' );
+		$this->assertStringNotContainsString( $link, $html, 'Visitors see no editor link.' );
+		$this->assertStringNotContainsString( 'avpvh-at-public-edit-segment', $html );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
 		$this->assertStringNotContainsString( $link, do_shortcode( '[avpvh_audio_transcriptie id="' . $id . '"]' ), 'Readers who cannot edit see no editor link.' );
 
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
-		$this->assertStringContainsString( $link, do_shortcode( '[avpvh_audio_transcriptie id="' . $id . '"]' ) );
+		$html = do_shortcode( '[avpvh_audio_transcriptie id="' . $id . '"]' );
+		$this->assertStringContainsString( $link, $html );
+		$this->assertStringContainsString( 'class="avpvh-at-public can-edit"', $html );
+		$this->assertStringContainsString( 'data-id="s1" data-start=', $html );
+		$this->assertStringContainsString( 'class="avpvh-at-public-edit-segment" href="http://example.org/wp-admin/' . $link . '&#038;segment=s1"', $html, 'Each fragment links to itself in the editor.' );
 	}
 
 	public function test_shortcode_without_audio_has_no_player(): void {
