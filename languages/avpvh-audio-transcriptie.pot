@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: AVPVH Audio Transcriptie 0.8.3\n"
+"Project-Id-Version: AVPVH Audio Transcriptie 0.8.4\n"
 "Report-Msgid-Bugs-To: https://github.com/grmt/avpvh-audio-transcriptie/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-14T18:04:25+00:00\n"
+"POT-Creation-Date: 2026-12-14T20:52:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: avpvh-audio-transcriptie\n"
@@ -34,190 +34,196 @@ msgstr ""
 msgid "AVPVH"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:150
-#: includes/class-avpvh-at-plugin.php:1874
+#: includes/class-avpvh-at-plugin.php:155
+#: includes/class-avpvh-at-plugin.php:1902
 msgid "Transcriptie niet gevonden."
 msgstr ""
 
 #. translators: %1$d is a segment count, %2$s is a duration.
-#: includes/class-avpvh-at-plugin.php:183
+#: includes/class-avpvh-at-plugin.php:201
 #, php-format
 msgid "%1$d fragmenten · %2$s"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:195
+#. translators: %1$s and %2$s are start and end times of a part of the recording.
+#: includes/class-avpvh-at-plugin.php:210
+#, php-format
+msgid "deel %1$s – %2$s"
+msgstr ""
+
+#: includes/class-avpvh-at-plugin.php:223
 #: assets/admin.js:330
 msgid "Zoeken"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:196
+#: includes/class-avpvh-at-plugin.php:224
 msgid "Zoeken in uitspraken…"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:199
+#: includes/class-avpvh-at-plugin.php:227
 #: assets/admin.js:496
 #: assets/admin.js:723
 msgid "Spreker"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:201
+#: includes/class-avpvh-at-plugin.php:229
 msgid "Alle sprekers"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:208
+#: includes/class-avpvh-at-plugin.php:236
 #: assets/admin.js:495
 #: assets/admin.js:723
 msgid "Partij"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:210
+#: includes/class-avpvh-at-plugin.php:238
 msgid "Alle partijen"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:260
+#: includes/class-avpvh-at-plugin.php:288
 msgid "Wanneer een bevoegde gebruiker een audiotranscriptie start, worden de gekozen opname, bestandsgegevens, transcriptiefragmenten, sprekerslabels, partijlabels en een eventuele samenvattingsinstructie verzonden naar de transcriptieservice die de sitebeheerder heeft ingesteld. Als er een aparte samenvattings-API of WordPress AI-provider is ingesteld, worden de gecorrigeerde transcriptie en de samenvattingsinstructie naar die dienst verzonden. De transcriptietekst en maximaal 50 correctierevisies worden in de WordPress-database bewaard. Raadpleeg de ingestelde aanbieders voor hun voorwaarden over bewaartermijn, privacy en verwijdering."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:276
-#: includes/class-avpvh-at-plugin.php:294
+#: includes/class-avpvh-at-plugin.php:304
+#: includes/class-avpvh-at-plugin.php:322
 msgid "Audio Transcripties"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:277
+#: includes/class-avpvh-at-plugin.php:305
 #: assets/admin.js:83
 #: assets/admin.js:165
 msgid "Transcripties"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:296
+#: includes/class-avpvh-at-plugin.php:324
 msgid "Editor laden…"
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:574
+#: includes/class-avpvh-at-plugin.php:602
 msgid "Gebruik een geldige HTTPS-service-URL."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:577
+#: includes/class-avpvh-at-plugin.php:605
 msgid "Gebruik een geldige HTTPS-URL voor de samenvattings-API."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:667
+#: includes/class-avpvh-at-plugin.php:695
 msgid "Ongeldig audiobestand."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:676
+#: includes/class-avpvh-at-plugin.php:704
 msgid "De transcriptieservice gaf een onvolledig antwoord."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:696
+#: includes/class-avpvh-at-plugin.php:724
 msgid "De transcriptie kon niet in de database worden opgeslagen."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:726
+#: includes/class-avpvh-at-plugin.php:754
 msgid "Vul een naam voor de transcriptie in."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:792
+#: includes/class-avpvh-at-plugin.php:820
 msgid "Ongeldige segmenten."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:853
+#: includes/class-avpvh-at-plugin.php:881
 msgid "De correcties konden niet worden opgeslagen."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:878
+#: includes/class-avpvh-at-plugin.php:906
 msgid "Er is een nieuwere versie. Herlaad de transcriptie om wijzigingen samen te voegen."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1012
+#: includes/class-avpvh-at-plugin.php:1040
 msgid "Je mag geen WordPress-menu wijzigen."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1015
+#: includes/class-avpvh-at-plugin.php:1043
 msgid "Publiceer de pagina voordat je deze aan een menu toevoegt."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1029
+#: includes/class-avpvh-at-plugin.php:1057
 msgid "Het gekozen menu bestaat niet meer."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1041
+#: includes/class-avpvh-at-plugin.php:1069
 msgid "Het gekozen bovenliggende menu-item hoort niet bij dit menu."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1076
+#: includes/class-avpvh-at-plugin.php:1104
 msgid "De gekozen bloknavigatie bestaat niet meer."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1097
+#: includes/class-avpvh-at-plugin.php:1125
 msgid "Het gekozen onderdeel bestaat niet meer in de bloknavigatie."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1160
+#: includes/class-avpvh-at-plugin.php:1188
 msgid "Versie niet gevonden."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1181
+#: includes/class-avpvh-at-plugin.php:1209
 msgid "De versie kon niet worden teruggezet."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1229
+#: includes/class-avpvh-at-plugin.php:1257
 msgid "Stel onder Transcripties → Instellingen een samenvattings-API, model en eventueel API-key in."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1295
+#: includes/class-avpvh-at-plugin.php:1323
 msgid "De WordPress AI-provider gaf geen tekst terug."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1312
+#: includes/class-avpvh-at-plugin.php:1340
 msgid "Kies eerst een model voor de samenvattings-API."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1331
+#: includes/class-avpvh-at-plugin.php:1359
 msgid "Werk uitsluitend op basis van de transcriptie en verzin geen feiten."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1341
+#: includes/class-avpvh-at-plugin.php:1369
 msgid "De transcriptie kon niet naar JSON worden omgezet."
 msgstr ""
 
 #. translators: %d is an HTTP status code returned by the configured summary API.
-#: includes/class-avpvh-at-plugin.php:1359
+#: includes/class-avpvh-at-plugin.php:1387
 #, php-format
 msgid "Samenvattings-API-fout (%d)."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1365
+#: includes/class-avpvh-at-plugin.php:1393
 msgid "De samenvattings-API gaf geen tekst terug."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1457
+#: includes/class-avpvh-at-plugin.php:1485
 msgid "De voortgang kon niet worden opgeslagen."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1564
+#: includes/class-avpvh-at-plugin.php:1592
 msgid "De transcriptieservice of servicesleutel ontbreekt."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1579
+#: includes/class-avpvh-at-plugin.php:1607
 msgid "De aanvraag kon niet naar JSON worden omgezet."
 msgstr ""
 
 #. translators: %d is an HTTP status code returned by the configured service.
-#: includes/class-avpvh-at-plugin.php:1593
+#: includes/class-avpvh-at-plugin.php:1621
 #, php-format
 msgid "Transcriptieservicefout (%d)."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1620
+#: includes/class-avpvh-at-plugin.php:1648
 msgid "Werk uitsluitend op basis van de transcriptie. Maak duidelijk onderscheid tussen wat letterlijk is besproken en eventuele gevolgtrekkingen. Verzin geen feiten."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1621
+#: includes/class-avpvh-at-plugin.php:1649
 msgid "Behandel de deelnemers en rollen, kernpunten per onderwerp, standpunten per partij, besluiten, actiepunten, openstaande vragen en relevante tijdstippen."
 msgstr ""
 
-#: includes/class-avpvh-at-plugin.php:1684
+#: includes/class-avpvh-at-plugin.php:1712
 msgid "Naamloos submenu"
 msgstr ""
 

@@ -7,6 +7,27 @@
 		const speaker = transcript.querySelector('.avpvh-at-public-speaker');
 		const party = transcript.querySelector('.avpvh-at-public-party');
 		const rows = [...transcript.querySelectorAll('.avpvh-at-public-segment')];
+		const from = Number(transcript.dataset.from) || 0;
+		const to = transcript.dataset.to === undefined ? Infinity : Number(transcript.dataset.to);
+
+		if (audio) {
+			// A part of a recording plays only its own range, and only one player plays at a time.
+			audio.addEventListener('play', () => {
+				if (audio.currentTime < from || audio.currentTime >= to) {
+					audio.currentTime = from;
+				}
+				document.querySelectorAll('.avpvh-at-public-player').forEach((other) => {
+					if (other !== audio) {
+						other.pause();
+					}
+				});
+			});
+			audio.addEventListener('timeupdate', () => {
+				if (audio.currentTime >= to) {
+					audio.pause();
+				}
+			});
+		}
 
 		const filter = () => {
 			const query = search.value.trim().toLocaleLowerCase();

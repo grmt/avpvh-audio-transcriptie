@@ -4,7 +4,7 @@ Tags: audio, transcription, speech-to-text, editor, accessibility
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 0.8.3
+Stable tag: 0.8.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,10 @@ No. An administrator must configure an endpoint, and an authorized user must sel
 
 Transcript segments and their last 50 revisions are stored in custom tables in the WordPress database. Audio is uploaded directly to the configured service; WordPress stores only the returned playback URL.
 
+= Can a page show only part of a recording? =
+
+Yes. Add `from` and/or `to` (seconds or hh:mm:ss) and optionally `title` to the shortcode, for example `[avpvh_audio_transcriptie id="1" from="01:48:10" title="Nagesprek"]`. Embed the shortcode several times to split one recording into parts.
+
 = What API does a service need to implement? =
 
 See `docs/service-api.md` in the public source repository linked from the plugin header.
@@ -75,6 +79,11 @@ See `docs/service-api.md` in the public source repository linked from the plugin
 This plugin can process voice recordings, transcript text, speaker labels, and group labels. These may contain personal data. The plugin adds suggested text to the WordPress privacy policy guide. Site administrators remain responsible for access control, retention, participant information, consent or another lawful basis, and the terms of their configured service.
 
 == Changelog ==
+
+= 0.8.4 =
+
+* Shortcode attributes `from`, `to` and `title` show one part of a recording, e.g. `[avpvh_audio_transcriptie id="1" to="01:48:10" title="Hoofdbespreking"]`. Times are seconds or hh:mm:ss; a fragment starting exactly at `to` belongs to the next part. Each part has its own search, filters and a player limited to its range.
+* Only one transcript player on a page plays at a time.
 
 = 0.8.3 =
 
@@ -155,6 +164,10 @@ This plugin can process voice recordings, transcript text, speaker labels, and g
 * Initial public development release.
 
 == Upgrade Notice ==
+
+= 0.8.4 =
+
+Lets a page show a recording in parts with the from, to and title shortcode attributes.
 
 = 0.8.3 =
 
