@@ -391,14 +391,11 @@
 	// filter and the caret of the field being edited.
 	function renderSegments() {
 		const container = app.querySelector('#avpvh-at-segments');
-		if (!container) {
-			return;
-		}
 		const active = document.activeElement;
-		const activeRow = active && container.contains(active) ? active.closest('.avpvh-at-segment') : null;
+		const activeRow = container.contains(active) ? active.closest('.avpvh-at-segment') : null;
 		const activeId = activeRow?.dataset.id;
-		const activeClass = active && activeRow ? ['textarea', '.avpvh-at-party', '.avpvh-at-speaker'].find((selector) => active.matches(selector)) : null;
-		const selection = activeClass && 'selectionStart' in active ? [active.selectionStart, active.selectionEnd] : null;
+		const activeClass = activeRow ? ['textarea', '.avpvh-at-party', '.avpvh-at-speaker'].find((selector) => active.matches(selector)) : null;
+		const selection = activeClass ? [active.selectionStart, active.selectionEnd] : null;
 
 		container.innerHTML = segmentsHtml();
 		container.querySelectorAll('.avpvh-at-segment').forEach(bindSegmentRow);
@@ -413,16 +410,14 @@
 			const field = container.querySelector(`.avpvh-at-segment[data-id="${cssEscape(activeId)}"] ${activeClass}`);
 			if (field) {
 				field.focus({ preventScroll: true });
-				if (selection) {
-					field.setSelectionRange(selection[0], selection[1]);
-				}
+				field.setSelectionRange(selection[0], selection[1]);
 			}
 		}
 	}
 
 	function showSummary() {
 		const panel = app.querySelector('#avpvh-at-summary-panel');
-		if (!panel || !current.summary) {
+		if (!current.summary) {
 			return;
 		}
 		panel.hidden = false;
@@ -525,9 +520,6 @@
 		const party = row.querySelector('.avpvh-at-party');
 		const change = () => {
 			const segment = current.segments.find((item) => item.id === id);
-			if (!segment) {
-				return;
-			}
 			segment.text = text.value;
 			segment.speaker = speaker.value;
 			segment.party = party.value;
@@ -546,7 +538,7 @@
 			row.querySelector('.avpvh-at-insert-row').addEventListener('mousedown', (event) => event.preventDefault());
 			row.querySelector('.avpvh-at-insert-row').addEventListener('click', () => {
 				setFocus(id, false);
-				insertSegment();
+				insertSegment(id);
 			});
 			row.querySelector('.avpvh-at-split-row').addEventListener('click', () => {
 				setFocus(id, false);
@@ -568,7 +560,7 @@
 					}, 3000);
 					return;
 				}
-				deleteSegment();
+				deleteSegment(id);
 			});
 		}
 		row.addEventListener('mousedown', () => setFocus(id, false));
@@ -644,15 +636,10 @@
 	function renderParts() {
 		const parts = partList();
 		const nav = app.querySelector('#avpvh-at-part-nav');
-		if (nav) {
-			nav.innerHTML = parts.length ? `<span>${escapeHtml(__('Ga naar:', 'avpvh-audio-transcriptie'))}</span> ${parts.map((part) => `<button type="button" class="button-link" data-part="${escapeHtml(part.id)}">${escapeHtml(part.label)}</button>`).join(' · ')}` : '';
-			nav.hidden = !parts.length;
-			nav.querySelectorAll('[data-part]').forEach((button) => button.addEventListener('click', () => goToPart(button.dataset.part)));
-		}
+		nav.innerHTML = parts.length ? `<span>${escapeHtml(__('Ga naar:', 'avpvh-audio-transcriptie'))}</span> ${parts.map((part) => `<button type="button" class="button-link" data-part="${escapeHtml(part.id)}">${escapeHtml(part.label)}</button>`).join(' · ')}` : '';
+		nav.hidden = !parts.length;
+		nav.querySelectorAll('[data-part]').forEach((button, index) => button.addEventListener('click', () => goToPart(parts[index])));
 		const panel = app.querySelector('#avpvh-at-parts-panel');
-		if (!panel) {
-			return;
-		}
 		panel.hidden = !config.canEdit && !parts.length;
 		app.querySelector('#avpvh-at-parts-count').textContent = parts.length ? `(${parts.length})` : '';
 		const partSummaries = config.canEdit && (config.aiClientAvailable || defaults.summary_api_url);
@@ -672,9 +659,9 @@
 			</div>`).join('')}
 			${parts.length ? `<p class="description">${escapeHtml(__('De gewone shortcode toont alle delen met kopjes en een navigatie; met summary="1" ook de samenvattingen.', 'avpvh-audio-transcriptie'))} <code>[avpvh_audio_transcriptie id="${current.id}" summary="1"]</code></p>` : ''}
 			${config.canEdit && !partSummaries ? `<p class="description">${escapeHtml(__('Samenvattingen per deel vragen de WordPress AI Client of een directe LLM-API (Instellingen).', 'avpvh-audio-transcriptie'))}</p>` : ''}`;
-		body.querySelectorAll('.avpvh-at-part').forEach((element) => {
+		body.querySelectorAll('.avpvh-at-part').forEach((element, index) => {
 			const id = element.dataset.part;
-			element.querySelector('.avpvh-at-part-go').addEventListener('click', () => goToPart(id));
+			element.querySelector('.avpvh-at-part-go').addEventListener('click', () => goToPart(parts[index]));
 			element.querySelector('.avpvh-at-part-summary')?.addEventListener('click', (event) => createPartSummary(id, event.currentTarget, element.querySelector('.avpvh-at-part-result')));
 			element.querySelector('.avpvh-at-part-remove')?.addEventListener('click', () => {
 				void saveParts(current.parts.filter((part) => part.id !== id));
@@ -682,10 +669,7 @@
 			const title = element.querySelector('.avpvh-at-part-title');
 			if (config.canEdit) {
 				title.addEventListener('input', () => {
-					const part = current.parts.find((item) => item.id === id);
-					if (part) {
-						part.title = title.value;
-					}
+					current.parts = current.parts.map((part) => (part.id === id ? { ...part, title: title.value } : part));
 					clearTimeout(partsTimer);
 					partsTimer = setTimeout(() => saveParts(current.parts, false), 700);
 				});
@@ -693,9 +677,8 @@
 		});
 	}
 
-	function goToPart(id) {
-		const part = partList().find((item) => item.id === id);
-		const first = part ? partSegments(part)[0] : null;
+	function goToPart(part) {
+		const first = partSegments(part)[0];
 		if (first) {
 			jumpToSegment(first.id);
 		}
@@ -847,13 +830,14 @@
 		setFocus(visible[index].dataset.id);
 	}
 
-	function insertSegment() {
-		const focusedIndex = current.segments.findIndex((segment) => segment.id === focusedId);
-		const index = focusedIndex >= 0 ? focusedIndex : current.segments.length - 1;
+	// Adds a fragment after the given one; text selected in it moves along.
+	function insertSegment(sourceId) {
+		const index = current.segments.findIndex((segment) => segment.id === sourceId);
 		const source = current.segments[index];
 		let text = '';
-		const textarea = app.querySelector(`.avpvh-at-segment[data-id="${cssEscape(focusedId)}"] textarea`);
-		if (textarea && textarea.selectionStart !== textarea.selectionEnd) {
+		const sourceRow = app.querySelector(`.avpvh-at-segment[data-id="${cssEscape(sourceId)}"]`);
+		const textarea = sourceRow.querySelector('textarea');
+		if (textarea.selectionStart !== textarea.selectionEnd) {
 			text = textarea.value.slice(textarea.selectionStart, textarea.selectionEnd);
 			textarea.setRangeText('', textarea.selectionStart, textarea.selectionEnd, 'end');
 			source.text = textarea.value;
@@ -864,8 +848,8 @@
 		const id = `manual-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 		const segment = {
 			id,
-			start: source?.end ?? 0,
-			end: next?.start ?? source?.end ?? 0,
+			start: source.end,
+			end: next?.start ?? source.end,
 			text,
 			speaker: next?.speaker || '',
 			party: next?.party || '',
@@ -873,12 +857,7 @@
 			inserted: true
 		};
 		current.segments.splice(index + 1, 0, segment);
-		const sourceRow = source ? app.querySelector(`.avpvh-at-segment[data-id="${cssEscape(source.id)}"]`) : null;
-		if (sourceRow) {
-			sourceRow.insertAdjacentHTML('afterend', segmentRow(segment));
-		} else {
-			app.querySelector('#avpvh-at-segments').insertAdjacentHTML('afterbegin', segmentRow(segment));
-		}
+		sourceRow.insertAdjacentHTML('afterend', segmentRow(segment));
 		const row = app.querySelector(`.avpvh-at-segment[data-id="${cssEscape(id)}"]`);
 		bindSegmentRow(row);
 		app.querySelector('#avpvh-at-segment-count').textContent = segmentCount();
@@ -887,15 +866,11 @@
 		markDirty(id);
 	}
 
-	function deleteSegment() {
-		const index = current.segments.findIndex((segment) => segment.id === focusedId);
-		if (index < 0) {
-			notice(__('Kies eerst de zin die je wilt verwijderen.', 'avpvh-audio-transcriptie'), 'warning');
-			return;
-		}
+	function deleteSegment(id) {
+		const index = current.segments.findIndex((segment) => segment.id === id);
 		const nextFocus = current.segments[index + 1]?.id || current.segments[index - 1]?.id || null;
 		const [removed] = current.segments.splice(index, 1);
-		app.querySelector(`.avpvh-at-segment[data-id="${cssEscape(focusedId)}"]`)?.remove();
+		app.querySelector(`.avpvh-at-segment[data-id="${cssEscape(id)}"]`).remove();
 		app.querySelector('#avpvh-at-segment-count').textContent = segmentCount();
 		dirty.delete(removed.id);
 		deleted.add(removed.id);
@@ -971,10 +946,6 @@
 	async function renderPublishPanel() {
 		const panel = app.querySelector('#avpvh-at-publish-panel');
 		const body = panel.querySelector('.avpvh-at-panel-body');
-		if (panel.open && 'yes' === body.dataset.loaded) {
-			panel.open = false;
-			return;
-		}
 		body.dataset.loading = 'yes';
 		revealPanel(panel);
 		body.innerHTML = `<p class="avpvh-at-loading">${escapeHtml(__('Publicatieopties laden', 'avpvh-audio-transcriptie'))}<span></span></p>`;
@@ -1146,7 +1117,7 @@
 	function setSaveState(text) {
 		const element = app.querySelector('#avpvh-at-save-state');
 		if (element) {
-			element.textContent = text ? `· ${text}` : '';
+			element.textContent = `· ${text}`;
 		}
 	}
 
@@ -1157,9 +1128,6 @@
 	async function poll() {
 		clearTimeout(pollTimer);
 		pollTimer = null;
-		if (!current) {
-			return;
-		}
 		const generation = viewGeneration;
 		const job = current;
 		const seq = saveSeq;
@@ -1191,7 +1159,7 @@
 		});
 
 		if (!segmentsStale) {
-			const merged = mergeRemoteSegments(remote.segments || []);
+			const merged = mergeRemoteSegments(remote.segments);
 			const changed = segmentsDiffer(current.segments, merged);
 			current.segments = merged;
 			current.revision = remote.revision;
@@ -1201,14 +1169,12 @@
 		}
 
 		const progress = app.querySelector('#avpvh-at-progress');
-		if (progress) {
-			progress.value = current.progress;
-			app.querySelector('#avpvh-at-percent').textContent = `${Math.round(current.progress)}%`;
-			app.querySelector('#avpvh-at-status').textContent = current.status;
-		}
+		progress.value = current.progress;
+		app.querySelector('#avpvh-at-percent').textContent = `${Math.round(current.progress)}%`;
+		app.querySelector('#avpvh-at-status').textContent = statusLabel(current.status);
 		// Add the player once audio becomes available; never swap the source of
 		// an existing player, which would interrupt playback.
-		if (!hadPlayer && current.audio_url && progress) {
+		if (!hadPlayer && current.audio_url) {
 			progress.insertAdjacentHTML('afterend', playerHtml());
 			bindAudioSync();
 		}
@@ -1279,6 +1245,7 @@
 					// Save pending edits first so they end up in the history too.
 					await flushSave();
 					clearTimeout(pollTimer);
+					pollTimer = null;
 					saveSeq += 1;
 					const restored = await api(`jobs/${job.id}/restore/${button.dataset.revision}`, { method: 'POST', body: '{}' });
 					saveSeq += 1;
@@ -1311,10 +1278,6 @@
 	function renderSummaryPanel() {
 		const panel = app.querySelector('#avpvh-at-summary-panel');
 		const body = panel.querySelector('.avpvh-at-panel-body');
-		if (panel.open && 'yes' === body.dataset.loaded) {
-			panel.open = false;
-			return;
-		}
 		revealPanel(panel);
 		body.dataset.loaded = 'yes';
 		body.innerHTML = `${current.summary ? `<div class="avpvh-at-summary-result"><h3>${escapeHtml(__('Bestaande samenvatting', 'avpvh-audio-transcriptie'))}</h3>${current.summary}</div>` : ''}

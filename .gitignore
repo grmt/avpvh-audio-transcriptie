@@ -25,3 +25,5 @@ credentials*
 secrets*
 /.phpunit.cache/
 /coverage.xml
+/node_modules/
+/coverage-js/

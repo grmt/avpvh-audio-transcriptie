@@ -101,6 +101,22 @@ final class PartsTest extends RestTestCase {
 		$this->assertSame( 'Slot', $saved[2]['title'], 'The first part at a given start wins.' );
 	}
 
+	public function test_invalid_part_entries_are_skipped(): void {
+		$parts = $this->assertRestOk(
+			$this->save(
+				array(
+					'x',
+					array( 'title' => 'Zonder start' ),
+					array( 'start' => 'later' ),
+					array( 'start' => 30 ),
+					array( 'start' => '6490.5' ),
+				)
+			)
+		)['parts'];
+
+		$this->assertSame( array( 0.0, 6490.5 ), array_column( $parts, 'start' ) );
+	}
+
 	public function test_one_part_means_no_split(): void {
 		$this->split();
 		$this->assertSame( array(), $this->assertRestOk( $this->save( array( array( 'id' => '1', 'start' => 0 ) ) ) )['parts'] );
@@ -172,9 +188,14 @@ final class PartsTest extends RestTestCase {
 	}
 
 	public function test_whole_shortcode_has_part_navigation_and_headings(): void {
-		$this->split();
+		global $wpdb;
+		$parts               = $this->split();
+		$parts[1]['summary'] = '<p>Samenvatting nagesprek</p>';
+		$wpdb->update( $wpdb->prefix . 'avpvh_at_jobs', array( 'parts' => wp_json_encode( $parts ) ), array( 'id' => $this->id ) );
 
 		$html = do_shortcode( '[avpvh_audio_transcriptie id="' . $this->id . '" summary="1"]' );
+		$this->assertMatchesRegularExpression( '/Nagesprek<\/h3>.*<p>Samenvatting nagesprek<\/p>.*Nagesprek/s', $html );
+		$this->assertSame( 1, substr_count( $html, 'Samenvatting nagesprek' ) );
 
 		$anchor = 'avpvh-at-' . $this->id . '-deel-2';
 		$this->assertStringContainsString( '<a href="#' . $anchor . '" data-start="6490">Nagesprek</a>', $html );

@@ -9,12 +9,10 @@
 $avpvh_at_root = dirname( __DIR__ );
 require $avpvh_at_root . '/vendor/autoload.php';
 
-// The same directory for this process and the installer it starts.
-$avpvh_at_tmp = getenv( 'AVPVH_AT_TESTS_TMP' );
-if ( ! $avpvh_at_tmp ) {
-	$avpvh_at_tmp = sys_get_temp_dir() . '/avpvh-at-tests-' . getmypid();
-	putenv( 'AVPVH_AT_TESTS_TMP=' . $avpvh_at_tmp );
-}
+// A directory of this process, shared with the installer it starts through
+// the environment. Tests in a separate process get their own database.
+$avpvh_at_tmp = sys_get_temp_dir() . '/avpvh-at-tests-' . getmypid();
+putenv( 'AVPVH_AT_TESTS_TMP=' . $avpvh_at_tmp );
 @mkdir( $avpvh_at_tmp . '/wp-content', 0777, true );
 @unlink( $avpvh_at_tmp . '/database/tests.sqlite' );
 // The SQLite drop-in, loaded by WordPress from WP_CONTENT_DIR.
@@ -39,3 +37,4 @@ tests_add_filter(
 require $avpvh_at_tests_dir . '/includes/bootstrap.php';
 require __DIR__ . '/TestCase.php';
 require __DIR__ . '/RestTestCase.php';
+require __DIR__ . '/AiTestProvider.php';

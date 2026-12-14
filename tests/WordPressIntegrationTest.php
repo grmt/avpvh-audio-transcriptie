@@ -26,6 +26,8 @@ final class WordPressIntegrationTest extends RestTestCase {
 	}
 
 	public function test_hooks_are_registered(): void {
+		// The plugin registered its hooks before coverage started; again here.
+		AVPVH_AT_Plugin::init();
 		$this->assertNotFalse( has_action( 'admin_menu', array( AVPVH_AT_Plugin::class, 'register_menu' ) ) );
 		$this->assertNotFalse( has_filter( 'rest_pre_dispatch', array( AVPVH_AT_Plugin::class, 'allow_plugin_read_routes' ) ) );
 		$this->assertTrue( shortcode_exists( 'avpvh_audio_transcriptie' ) );

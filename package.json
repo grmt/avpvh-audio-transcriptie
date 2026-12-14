@@ -1,10 +1,16 @@
 {
   "name": "avpvh-audio-transcriptie",
-  "version": "0.8.3",
+  "version": "0.8.8",
   "private": true,
   "license": "GPL-2.0-or-later",
   "scripts": {
     "check": "node --check assets/admin.js && node --check assets/frontend.js",
-    "build:plugin": "bash scripts/build-plugin.sh"
+    "build:plugin": "bash scripts/build-plugin.sh",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.3.0",
+    "vitest": "^5.1.2"
   }
 }

@@ -346,10 +346,6 @@ final class AVPVH_AT_Plugin {
 	 * @return void
 	 */
 	public static function add_privacy_policy_content(): void {
-		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
-			return;
-		}
-
 		$content = wpautop(
 			esc_html__(
 				'Wanneer een bevoegde gebruiker een audiotranscriptie start, worden de gekozen opname, bestandsgegevens, transcriptiefragmenten, sprekerslabels, partijlabels en een eventuele samenvattingsinstructie verzonden naar de transcriptieservice die de sitebeheerder heeft ingesteld. Als er een aparte samenvattings-API of WordPress AI-provider is ingesteld, worden de gecorrigeerde transcriptie en de samenvattingsinstructie naar die dienst verzonden. De transcriptietekst en maximaal 50 correctierevisies worden in de WordPress-database bewaard. Raadpleeg de ingestelde aanbieders voor hun voorwaarden over bewaartermijn, privacy en verwijdering.',
@@ -1517,6 +1513,23 @@ final class AVPVH_AT_Plugin {
 	}
 
 	/**
+	 * The user message of a summary request: the content instruction and the
+	 * transcript as "[hh:mm:ss] Speaker (Party): text" lines.
+	 *
+	 * @param string                           $content_prompt Content-specific instruction.
+	 * @param array<int, array<string, mixed>> $segments       Transcript segments.
+	 * @return string
+	 */
+	private static function summary_user_text( string $content_prompt, array $segments ): string {
+		$lines = array();
+		foreach ( $segments as $segment ) {
+			$label   = trim( (string) ( $segment['speaker'] ?? '' ) . ( ! empty( $segment['party'] ) ? ' (' . (string) $segment['party'] . ')' : '' ) );
+			$lines[] = '[' . self::format_time( (float) ( $segment['start'] ?? 0 ) ) . '] ' . ( $label ? $label . ': ' : '' ) . (string) ( $segment['text'] ?? '' );
+		}
+		return ( $content_prompt ? "Inhoudelijke toelichting:\n" . $content_prompt . "\n\n" : '' ) . "Transcriptie:\n" . implode( "\n", $lines );
+	}
+
+	/**
 	 * Uses WordPress Core's provider-agnostic AI Client for a summary.
 	 *
 	 * @param string                           $procedure_prompt Procedural instruction.
@@ -1525,15 +1538,8 @@ final class AVPVH_AT_Plugin {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	private static function ai_client_summary_request( string $procedure_prompt, string $content_prompt, array $segments ): array|WP_Error {
-		$lines = array();
-		foreach ( $segments as $segment ) {
-			$label   = trim( (string) ( $segment['speaker'] ?? '' ) . ( ! empty( $segment['party'] ) ? ' (' . (string) $segment['party'] . ')' : '' ) );
-			$lines[] = '[' . self::format_time( (float) ( $segment['start'] ?? 0 ) ) . '] ' . ( $label ? $label . ': ' : '' ) . (string) ( $segment['text'] ?? '' );
-		}
-
-		$user_text = ( $content_prompt ? "Inhoudelijke toelichting:\n" . $content_prompt . "\n\n" : '' ) . "Transcriptie:\n" . implode( "\n", $lines );
 		try {
-			$builder = wp_ai_client_prompt( $user_text );
+			$builder = wp_ai_client_prompt( self::summary_user_text( $content_prompt, $segments ) );
 			if ( '' !== $procedure_prompt ) {
 				$builder = $builder->using_system_instruction( $procedure_prompt );
 			}
@@ -1565,17 +1571,11 @@ final class AVPVH_AT_Plugin {
 			return new WP_Error( 'avpvh_at_summary_model_missing', __( 'Kies eerst een model voor de samenvattings-API.', 'avpvh-audio-transcriptie' ), array( 'status' => 400 ) );
 		}
 
-		$lines = array();
-		foreach ( $segments as $segment ) {
-			$label   = trim( (string) ( $segment['speaker'] ?? '' ) . ( ! empty( $segment['party'] ) ? ' (' . (string) $segment['party'] . ')' : '' ) );
-			$lines[] = '[' . self::format_time( (float) ( $segment['start'] ?? 0 ) ) . '] ' . ( $label ? $label . ': ' : '' ) . (string) ( $segment['text'] ?? '' );
-		}
-
 		$headers = array( 'Content-Type' => 'application/json' );
 		if ( '' !== $settings['summary_api_key'] ) {
 			$headers['Authorization'] = 'Bearer ' . $settings['summary_api_key'];
 		}
-		$body = wp_json_encode(
+		$body = (string) wp_json_encode(
 			array(
 				'model'    => $settings['summary_model'],
 				'messages' => array(
@@ -1585,14 +1585,11 @@ final class AVPVH_AT_Plugin {
 					),
 					array(
 						'role'    => 'user',
-						'content' => ( $content_prompt ? "Inhoudelijke toelichting:\n" . $content_prompt . "\n\n" : '' ) . "Transcriptie:\n" . implode( "\n", $lines ),
+						'content' => self::summary_user_text( $content_prompt, $segments ),
 					),
 				),
 			)
 		);
-		if ( false === $body ) {
-			return new WP_Error( 'avpvh_at_summary_encoding', __( 'De transcriptie kon niet naar JSON worden omgezet.', 'avpvh-audio-transcriptie' ), array( 'status' => 500 ) );
-		}
 		$response = wp_safe_remote_post(
 			$settings['summary_api_url'],
 			array(
@@ -1827,11 +1824,7 @@ final class AVPVH_AT_Plugin {
 			),
 		);
 		if ( null !== $body ) {
-			$encoded = wp_json_encode( $body );
-			if ( false === $encoded ) {
-				return new WP_Error( 'avpvh_at_request_encoding', __( 'De aanvraag kon niet naar JSON worden omgezet.', 'avpvh-audio-transcriptie' ), array( 'status' => 500 ) );
-			}
-			$args['body'] = $encoded;
+			$args['body'] = (string) wp_json_encode( $body );
 		}
 
 		$response = wp_safe_remote_request( $settings['service_url'] . $path, $args );
@@ -1875,11 +1868,8 @@ final class AVPVH_AT_Plugin {
 		);
 	}
 
-	/** Whether WordPress has a configured text-generation provider. */
+	/** Whether WordPress (7.0+, see Requires at least) has a configured text-generation provider. */
 	private static function ai_client_available(): bool {
-		if ( ! function_exists( 'wp_ai_client_prompt' ) ) {
-			return false;
-		}
 		try {
 			return true === wp_ai_client_prompt()->is_supported_for_text_generation();
 		} catch ( Throwable $error ) {
@@ -1989,38 +1979,35 @@ final class AVPVH_AT_Plugin {
 			return false;
 		}
 
+		// Walk down to the level holding the submenu; every step must exist.
 		$indexes = array_map( 'absint', explode( '.', $path ) );
+		$last    = (int) array_pop( $indexes );
 		$level   = &$blocks;
-		foreach ( $indexes as $position => $index ) {
-			if ( ! isset( $level[ $index ] ) || ! is_array( $level[ $index ] ) ) {
-				return false;
-			}
-			if ( count( $indexes ) - 1 === $position ) {
-				if ( 'core/navigation-submenu' !== ( $level[ $index ]['blockName'] ?? '' ) ) {
-					return false;
-				}
-				$children = (array) ( $level[ $index ]['innerBlocks'] ?? array() );
-				foreach ( array_keys( $children ) as $child ) {
-					if ( self::is_page_link( $children[ $child ], $page_id ) ) {
-						$level[ $index ]['innerBlocks'][ $child ]['attrs'] = array_merge( (array) $children[ $child ]['attrs'], $link['attrs'] );
-						return true;
-					}
-				}
-				// Put the placeholder after the last child so it stays inside any wrapper markup.
-				$inner_content = (array) ( $level[ $index ]['innerContent'] ?? array() );
-				$last_child    = array_keys( $inner_content, null, true );
-				$insert_at     = $last_child ? end( $last_child ) + 1 : count( $inner_content );
-				array_splice( $inner_content, $insert_at, 0, array( null ) );
-				$level[ $index ]['innerBlocks'][] = $link;
-				$level[ $index ]['innerContent']  = $inner_content;
-				return true;
-			}
+		foreach ( $indexes as $index ) {
 			if ( ! isset( $level[ $index ]['innerBlocks'] ) || ! is_array( $level[ $index ]['innerBlocks'] ) ) {
 				return false;
 			}
 			$level = &$level[ $index ]['innerBlocks'];
 		}
-		return false;
+		if ( ! is_array( $level[ $last ] ?? null ) || 'core/navigation-submenu' !== ( $level[ $last ]['blockName'] ?? '' ) ) {
+			return false;
+		}
+
+		$children = (array) ( $level[ $last ]['innerBlocks'] ?? array() );
+		foreach ( array_keys( $children ) as $child ) {
+			if ( self::is_page_link( $children[ $child ], $page_id ) ) {
+				$level[ $last ]['innerBlocks'][ $child ]['attrs'] = array_merge( (array) $children[ $child ]['attrs'], $link['attrs'] );
+				return true;
+			}
+		}
+		// Put the placeholder after the last child so it stays inside any wrapper markup.
+		$inner_content = (array) ( $level[ $last ]['innerContent'] ?? array() );
+		$last_child    = array_keys( $inner_content, null, true );
+		$insert_at     = $last_child ? end( $last_child ) + 1 : count( $inner_content );
+		array_splice( $inner_content, $insert_at, 0, array( null ) );
+		$level[ $last ]['innerBlocks'][] = $link;
+		$level[ $last ]['innerContent']  = $inner_content;
+		return true;
 	}
 
 	/**
