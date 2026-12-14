@@ -65,6 +65,9 @@ jobs:
       contents: read
       id-token: write
     secrets: inherit
+    with:
+      # The admin editor and public page scripts, on jsdom (tests/js).
+      vitest: true
 
   # The checks below are this plugin's own.
   lint:
