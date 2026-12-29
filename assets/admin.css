@@ -258,7 +258,12 @@
 
 .avpvh-at-filter label {
 	display: grid;
+	flex: 0 1 36rem;
 	gap: 3px;
+}
+
+.avpvh-at-filter input {
+	width: 100%;
 }
 
 .avpvh-at-segment[hidden] {
